@@ -111,6 +111,8 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
 
   * { box-sizing: border-box; }
   html, body { margin:0; padding:0; }
+  :focus-visible { outline:2px solid var(--brand-teal); outline-offset:2px; border-radius:4px; }
+  .domain-header:focus-visible { outline-offset:-3px; }
   body {
     background: var(--page-plane);
     color: var(--text-primary);
@@ -176,8 +178,19 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     max-width:480px; margin:0 auto 10px; color:var(--text-secondary);
     font-size:0.8rem; line-height:1.8;
   }
-  .stat-tile .value { font-size: 1.7rem; font-weight:700; letter-spacing:-1px; }
-  .stat-tile .label { color:var(--text-secondary); font-size:0.82rem; margin-top:4px; }
+  .stat-ring {
+    --pct: 0;
+    width:128px; height:128px; border-radius:50%; margin:0 auto;
+    display:flex; align-items:center; justify-content:center;
+    background: conic-gradient(var(--brand-teal) calc(var(--pct) * 1%), var(--gridline) 0);
+    transition: background .5s ease;
+  }
+  .stat-ring::before {
+    content:""; position:absolute; width:104px; height:104px; border-radius:50%; background:var(--surface-1);
+  }
+  .stat-ring { position:relative; }
+  .stat-tile .value { position:relative; font-size: 2rem; font-weight:700; letter-spacing:-1px; }
+  .stat-tile .label { color:var(--text-secondary); font-size:0.82rem; margin-top:10px; }
   .stat-fraction { color:var(--text-secondary); font-size:0.8rem; margin-top:6px; }
   .grade-badge {
     display:inline-block; margin-top:10px; padding:5px 14px; border-radius:999px;
@@ -249,6 +262,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     background:var(--surface-1); padding:12px 16px; border-radius:12px;
     border:1px solid var(--border); margin-bottom:18px;
     box-shadow:var(--shadow-sm);
+    position:sticky; top:10px; z-index:60;
   }
   .controls input[type="search"], .controls select {
     padding:8px 10px; border-radius:8px; border:1px solid var(--border);
@@ -377,6 +391,16 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
   .print-cover .cover-table th, .print-cover .cover-table td { padding:7px 10px; border-bottom:1px solid #e7e1d8; text-align:right; font-size:0.84rem; color:#10222f; }
   .print-cover .cover-table thead th { background:#f4f2ee; font-weight:700; }
 
+  @media (max-width: 640px) {
+    .app { padding:14px 12px 40px; }
+    .topbar { padding:16px 18px; }
+    .title-block h1 { font-size:1.15rem; }
+    .controls { position:static; }
+    .status-btn { min-height:40px; padding:8px 12px; }
+    .domain-header { padding:14px; }
+    .domain-progress { min-width:0; flex:1 1 100%; order:3; }
+  }
+
   @media print {
     .no-print { display:none !important; }
     .status-btn:not(.active) { display:none; }
@@ -388,298 +412,51 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     .btn { box-shadow:none !important; }
     .print-cover { display:block; page-break-after: always; }
   }
-
-  /* =======================================================
-     2026 UI/UX refinement layer
-     ======================================================= */
-  :root, .viz-root {
-    --page-plane:#f4f7fb;
-    --surface-1:#ffffff;
-    --text-primary:#102a43;
-    --text-secondary:#526579;
-    --text-muted:#8291a2;
-    --gridline:#eaf0f5;
-    --baseline:#cbd6e2;
-    --border:rgba(16,42,67,.13);
-    --brand-navy:#102a43;
-    --brand-navy-2:#176078;
-    --brand-navy-text:#d5e7ee;
-    --brand-teal:#0f8b8d;
-    --brand-teal-strong:#0b7477;
-    --shadow-sm:0 1px 2px rgba(16,42,67,.04),0 8px 22px -18px rgba(16,42,67,.3);
-    --shadow-md:0 2px 5px rgba(16,42,67,.05),0 18px 38px -28px rgba(16,42,67,.38);
-    --shadow-lg:0 32px 72px -36px rgba(7,31,49,.62);
-  }
-  :root[data-theme="dark"], :root[data-theme="dark"] .viz-root {
-    --page-plane:#0d1822;
-    --surface-1:#15242f;
-    --text-primary:#f2f7f8;
-    --text-secondary:#c4d0d5;
-    --text-muted:#8999a4;
-    --gridline:#223440;
-    --baseline:#3a4d58;
-    --border:rgba(255,255,255,.13);
-    --brand-navy:#102a43;
-    --brand-navy-2:#175e74;
-    --brand-teal:#26aaa6;
-    --brand-teal-strong:#38bbb7;
-  }
-  html{scroll-behavior:smooth;}
-  body{
-    min-height:100vh;
-    background:
-      radial-gradient(circle at 4% 12%, color-mix(in srgb,var(--brand-teal) 7%,transparent),transparent 30rem),
-      var(--page-plane);
-    -webkit-font-smoothing:antialiased;
-  }
-  ::selection{background:color-mix(in srgb,var(--brand-teal) 24%,transparent);}
-  .skip-link{
-    position:fixed; inset-block-start:12px; inset-inline-start:12px; z-index:1000;
-    transform:translateY(-180%); background:var(--surface-1); color:var(--text-primary);
-    border:2px solid var(--brand-teal); border-radius:10px; padding:9px 14px;
-    font-weight:800; text-decoration:none; box-shadow:var(--shadow-lg);
-  }
-  .skip-link:focus{transform:translateY(0);}
-  .app{max-width:1180px; padding:22px 22px 72px;}
-  .top-progress{height:5px; background:var(--gridline);}
-  .topbar{
-    position:relative; overflow:hidden; align-items:center; gap:24px;
-    min-height:188px; margin-bottom:20px; padding:30px 32px;
-    border-radius:24px;
-    background:
-      radial-gradient(75% 150% at 0% 0%,rgba(38,170,166,.36),transparent 58%),
-      radial-gradient(65% 145% at 100% -25%,rgba(87,132,188,.38),transparent 56%),
-      linear-gradient(135deg,#0d2e46 0%,#164d64 55%,#102a43 100%);
-  }
-  .topbar::after{
-    content:""; position:absolute; inset:0; pointer-events:none; opacity:.34;
-    background-image:linear-gradient(rgba(255,255,255,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.05) 1px,transparent 1px);
-    background-size:42px 42px;
-  }
-  .title-block,.actions{position:relative; z-index:1;}
-  .title-block{max-width:760px;}
-  .title-eyebrow{
-    display:inline-flex; align-items:center; min-height:30px; padding:5px 12px;
-    border:1px solid rgba(255,255,255,.22); border-radius:999px;
-    background:rgba(255,255,255,.1); color:#e1f2f4; font-size:.75rem; font-weight:700;
-  }
-  .title-block h1{font-size:clamp(1.5rem,3.3vw,2.25rem); line-height:1.45; margin:15px 0 8px;}
-  .title-block p{font-size:.92rem; line-height:1.95;}
-  .actions{justify-content:flex-end; max-width:300px;}
-  .btn{
-    min-height:42px; border-radius:11px; padding:9px 15px; font-weight:650;
-  }
-  .actions .btn{min-height:40px; border-color:rgba(255,255,255,.28); background:rgba(255,255,255,.08);}
-  .actions .btn.primary{
-    background:linear-gradient(135deg,#18a29f,#0f8b8d); border-color:transparent;
-    box-shadow:0 14px 28px -16px rgba(27,205,198,.75);
-  }
-  .btn:focus-visible,.domain-header:focus-visible,.status-btn:focus-visible,
-  .domain-chip:focus-visible,input:focus-visible,select:focus-visible,
-  .jdp-day:focus-visible,.jdp-nav:focus-visible{
-    outline:3px solid color-mix(in srgb,var(--brand-teal) 42%,transparent);
-    outline-offset:3px;
-  }
-  .meta-bar{
-    border-radius:18px; padding:18px; gap:16px; margin-bottom:16px; box-shadow:var(--shadow-md);
-  }
-  .meta-bar label{font-size:.78rem; font-weight:650; gap:7px;}
-  .meta-bar input{
-    min-height:46px; padding:10px 12px; border-radius:11px; background:var(--page-plane);
-  }
-  .meta-bar input:focus,.controls input:focus,.controls select:focus{
-    outline:none; border-color:var(--brand-teal);
-    box-shadow:0 0 0 4px color-mix(in srgb,var(--brand-teal) 17%,transparent);
-    background:var(--surface-1);
-  }
-  .dashboard{
-    border-radius:20px; padding:22px; margin-bottom:10px; box-shadow:var(--shadow-md);
-  }
-  .stat-tile .value{font-size:2.35rem;}
-  .stat-explain{max-width:650px; font-size:.83rem;}
-  .grade-badge{padding:6px 15px; font-size:.8rem;}
-  .stat-sub{margin:10px 0 18px;}
-  .domain-navigator{
-    padding:13px; margin-bottom:16px; border:1px solid var(--border);
-    border-radius:17px; background:color-mix(in srgb,var(--surface-1) 91%,transparent);
-    box-shadow:var(--shadow-sm); backdrop-filter:blur(12px);
-  }
-  .domain-nav-head{
-    display:flex; justify-content:space-between; gap:12px; margin-bottom:9px;
-    color:var(--text-secondary); font-size:.76rem; font-weight:700;
-  }
-  .domain-nav-scroll{
-    display:grid; grid-template-columns:repeat(9,minmax(88px,1fr)); gap:7px;
-    overflow-x:auto; padding-bottom:2px; scrollbar-width:thin;
-  }
-  .domain-chip{
-    min-width:88px; min-height:55px; padding:7px; border:1px solid var(--border);
-    border-radius:11px; background:var(--surface-1); color:var(--text-secondary);
-    cursor:pointer; text-align:center; transition:.16s ease;
-  }
-  .domain-chip:hover{border-color:color-mix(in srgb,var(--brand-teal) 45%,var(--border)); transform:translateY(-1px);}
-  .domain-chip-num{display:block; font-size:.78rem; font-weight:800; color:var(--text-primary);}
-  .domain-chip-meta{display:block; margin-top:2px; font-size:.66rem;}
-  .domain-chip.is-started{background:color-mix(in srgb,var(--brand-teal) 8%,var(--surface-1)); border-color:color-mix(in srgb,var(--brand-teal) 38%,var(--border));}
-  .domain-chip.is-complete{background:var(--status-good-soft-bg); border-color:var(--status-good);}
-  .domain-chip.is-complete .domain-chip-num{color:var(--status-good-soft-fg);}
-  .controls{
-    position:sticky; top:12px; z-index:80; gap:9px; padding:12px;
-    border-radius:16px; background:color-mix(in srgb,var(--surface-1) 91%,transparent);
-    box-shadow:0 14px 34px -25px rgba(16,42,67,.58); backdrop-filter:blur(16px);
-  }
-  .search-field{position:relative; flex:1 1 280px;}
-  .search-field svg{
-    position:absolute; inset-inline-start:12px; top:50%; width:18px; height:18px;
-    transform:translateY(-50%); color:var(--text-muted); pointer-events:none;
-  }
-  .controls .search-field input{
-    width:100%; min-height:42px; padding:8px 39px 8px 11px;
-    border:1px solid var(--border); border-radius:10px; background:var(--page-plane); color:var(--text-primary);
-  }
-  .controls select{min-height:42px; border-radius:10px;}
-  .controls .btn{min-height:40px;}
-  .result-count{margin:8px 3px 12px;}
-  .domain-card{
-    scroll-margin-top:90px; margin-bottom:13px; border-radius:17px;
-    box-shadow:var(--shadow-sm); transition:box-shadow .2s ease,border-color .2s ease;
-  }
-  .domain-card:hover{box-shadow:var(--shadow-md);}
-  .domain-header{min-height:75px; padding:15px 17px;}
-  .domain-header[aria-expanded="true"]{
-    background:linear-gradient(90deg,color-mix(in srgb,var(--brand-teal) 8%,var(--surface-1)),var(--surface-1));
-  }
-  .domain-num{width:36px; height:36px; border-radius:11px; background:linear-gradient(145deg,var(--brand-teal),var(--brand-teal-strong));}
-  .domain-title{font-size:1.02rem;}
-  .progress-bar{height:8px; border-radius:99px;}
-  .progress-bar>span{border-radius:99px;}
-  .component-block{padding-top:15px;}
-  .component-title{font-size:.96rem;}
-  .component-intro{padding:11px 13px; border-radius:10px; background:var(--page-plane);}
-  .standard-row{
-    scroll-margin-top:105px; gap:16px; padding:15px 4px; border-radius:11px;
-    transition:background .15s ease,box-shadow .15s ease;
-  }
-  .standard-row:hover{background:color-mix(in srgb,var(--brand-teal) 4%,var(--surface-1));}
-  .standard-text{font-size:.92rem; line-height:1.85;}
-  .standard-explanation{max-width:760px; padding:9px 12px; border-radius:9px;}
-  .status-controls{padding-top:0; border:1px solid var(--border); border-radius:11px; background:var(--page-plane); padding:4px;}
-  .status-btn{min-height:40px; border:0; border-radius:8px; padding:8px 11px; background:transparent;}
-  .status-btn[aria-pressed="true"]{box-shadow:var(--shadow-sm);}
-  .standard-row.is-unanswered{animation:unansweredPulse 1.15s ease;}
-  @keyframes unansweredPulse{
-    0%,100%{background:transparent;}
-    35%{background:var(--status-warning-soft-bg); box-shadow:inset -4px 0 var(--status-warning);}
-  }
-  .domain-recommendation{border-radius:13px;}
-  .app-footer{
-    margin-top:34px!important; padding:20px!important; border:1px solid var(--border)!important;
-    border-radius:15px; background:var(--surface-1); line-height:2!important;
-  }
-  .sr-only{
-    position:absolute!important; width:1px!important; height:1px!important; padding:0!important;
-    margin:-1px!important; overflow:hidden!important; clip:rect(0,0,0,0)!important;
-    white-space:nowrap!important; border:0!important;
-  }
-  @media (max-width:980px){
-    .domain-nav-scroll{grid-template-columns:repeat(9,92px);}
-    .topbar{align-items:flex-start;}
-    .actions{max-width:none;}
-  }
-  @media (max-width:760px){
-    .app{padding:14px 14px 48px;}
-    .topbar{min-height:auto; padding:24px 20px; border-radius:20px;}
-    .title-block h1{font-size:1.55rem;}
-    .actions{width:100%; display:grid; grid-template-columns:1fr 1fr;}
-    .meta-bar{display:grid; grid-template-columns:1fr;}
-    .controls{position:static; align-items:stretch;}
-    .search-field{flex-basis:100%;}
-    .controls select{flex:1 1 calc(50% - 6px);}
-    .controls .spacer{display:none;}
-    .controls .btn{flex:1 1 calc(33.333% - 7px);}
-    .domain-header{align-items:flex-start;}
-    .domain-progress{width:100%; padding-inline-start:46px;}
-    .standard-main{min-width:100%;}
-    .status-controls{width:100%; display:grid; grid-template-columns:1fr 1fr;}
-    .status-btn{justify-content:center; min-height:44px;}
-  }
-  @media (max-width:480px){
-    .title-block h1{font-size:1.35rem;}
-    .title-block p{font-size:.8rem;}
-    .topbar{padding:20px 16px;}
-    .actions{grid-template-columns:1fr 1fr;}
-    .dashboard{padding:17px 13px;}
-    .stat-tile .value{font-size:2rem;}
-    .domain-header{gap:9px; padding:13px;}
-    .domain-progress{padding-inline-start:0;}
-    .domain-body-wrap>.domain-body{padding-inline:13px;}
-    .controls .btn{flex-basis:calc(50% - 5px);}
-    .standard-explanation{font-size:.76rem;}
-  }
-  @media (prefers-reduced-motion:reduce){
-    html{scroll-behavior:auto;}
-    *,*::before,*::after{animation-duration:.001ms!important; animation-iteration-count:1!important; transition-duration:.001ms!important;}
-  }
 </style>
 </head>
 <body>
-<a class="skip-link no-print" href="#mainContent">پرش به محتوای اصلی</a>
 <div class="top-progress no-print" id="topProgress" role="progressbar" aria-label="پیشرفت کلی ارزیابی"><span id="topProgressFill"></span></div>
-<main class="app" id="mainContent">
+<div class="app">
 
-  <header class="topbar">
+  <div class="topbar">
     <div class="title-block">
-      <span class="title-eyebrow">خودارزیابی اعتباربخشی مراقبت‌های بهداشتی اولیه</span>
       <h1>خودارزیابی استانداردهای اعتباربخشی مراکز مراقبت‌های بهداشتی اولیه</h1>
       <p>بر پایه چارچوب استاندارد شامل ۹ محور، ۲۷ مؤلفه و ۲۳۴ سنجه. وضعیت هر سنجه را ثبت کنید و در پایان خروجی بگیرید — نتایج در مرورگر ذخیره نمی‌شود.</p>
     </div>
     <div class="actions no-print">
-      <button type="button" class="btn" id="themeToggle" aria-pressed="false">حالت تیره</button>
-      <button type="button" class="btn" id="printPdf">چاپ</button>
-      <button type="button" class="btn" id="exportPdf">خروجی PDF</button>
-      <button type="button" class="btn primary" id="exportExcel">خروجی Excel</button>
+      <button class="btn" id="themeToggle">حالت تیره</button>
+      <button class="btn" id="printPdf">چاپ</button>
+      <button class="btn" id="exportPdf">خروجی PDF</button>
+      <button class="btn primary" id="exportExcel">خروجی Excel</button>
     </div>
-  </header>
+  </div>
 
   <div class="meta-bar no-print">
-    <label for="metaFacility">نام مرکز
-      <input type="text" id="metaFacility" placeholder="نام مرکز یا شبکه" autocomplete="organization">
+    <label>نام مرکز
+      <input type="text" id="metaFacility" placeholder="">
     </label>
-    <label for="metaAssessor">نام ارزیاب
-      <input type="text" id="metaAssessor" placeholder="نام و نام خانوادگی" autocomplete="name">
+    <label>نام ارزیاب
+      <input type="text" id="metaAssessor" placeholder="">
     </label>
-    <label for="metaDate">تاریخ ارزیابی
-      <input type="text" id="metaDate" placeholder="انتخاب تاریخ" readonly aria-haspopup="dialog">
+    <label>تاریخ ارزیابی
+      <input type="text" id="metaDate" placeholder="" readonly aria-haspopup="dialog">
     </label>
   </div>
 
   <div class="dashboard no-print" id="dashboardBox">
     <div class="stat-tile">
-      <p class="stat-explain">این عدد سهم سنجه‌های ثبت‌شده با وضعیت «برقرار است» از کل سنجه‌های چارچوب را نشان می‌دهد. هرچه این درصد بالاتر باشد، سطح انطباق مرکز با استانداردهای اعتباربخشی بیشتر است.</p>
-      <div class="value" id="overallPct">۰٪</div>
+      <p class="stat-explain">این عدد درصد سنجه‌هایی از این چارچوب است که تاکنون با وضعیت «برقرار است» ثبت شده‌اند، نسبت به مجموع سنجه‌های ارزیابی‌شده. هرچه این درصد بالاتر باشد، سطح انطباق مرکز با استانداردهای اعتباربخشی بیشتر است.</p>
+      <div class="stat-ring" id="statRing"><div class="value" id="overallPct">۰٪</div></div>
       <div class="label">میانگین انطباق کلی</div>
       <div class="stat-fraction" id="overallFraction"></div>
-      <div class="grade-badge" id="gradeBadge" aria-live="polite"></div>
+      <div class="grade-badge" id="gradeBadge"></div>
     </div>
   </div>
   <div class="stat-sub no-print" id="statSub"></div>
 
-  <nav class="domain-navigator no-print" aria-label="دسترسی سریع به محورهای ارزیابی">
-    <div class="domain-nav-head">
-      <span>دسترسی سریع به محورها</span>
-      <span id="domainNavSummary">۰ از ۹ محور تکمیل شده</span>
-    </div>
-    <div class="domain-nav-scroll" id="domainNavigator"></div>
-  </nav>
-
   <div id="printCover" class="print-cover"></div>
 
-  <div class="controls no-print" role="group" aria-label="ابزارهای جستجو و فیلتر">
-    <label class="search-field">
-      <span class="sr-only">جستجو در سنجه‌ها</span>
-      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2"/><path d="m16.5 16.5 4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-      <input type="search" id="standardSearch" placeholder="جستجو در کد، عنوان، متن یا راهنمای سنجه…" autocomplete="off">
-    </label>
+  <div class="controls no-print">
     <select id="domainFilter"><option value="all">همه محورها</option></select>
     <select id="statusFilter">
       <option value="all">همه وضعیت‌ها</option>
@@ -688,20 +465,19 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
       <option value="none">ارزیابی نشده</option>
     </select>
     <div class="spacer"></div>
-    <button type="button" class="btn small" id="nextUnanswered">اولین سنجه ارزیابی‌نشده</button>
-    <button type="button" class="btn small" id="expandAll">باز کردن همه</button>
-    <button type="button" class="btn small" id="collapseAll">بستن همه</button>
-    <button type="button" class="btn small ghost" id="resetAll">پاک‌سازی ارزیابی‌ها</button>
+    <button class="btn small" id="expandAll">باز کردن همه</button>
+    <button class="btn small" id="collapseAll">بستن همه</button>
+    <button class="btn small ghost" id="resetAll">پاک‌سازی ارزیابی‌ها</button>
   </div>
 
-  <div class="result-count" id="resultCount" role="status"></div>
+  <div class="result-count" id="resultCount"></div>
   <div id="content"></div>
 
   <footer class="app-footer">
     این ابزار بر اساس فایل استانداردهای اعتباربخشی مراقبت‌های بهداشتی اولیه (مرکز مدیریت شبکه) ساخته شده است.
     داده‌های ارزیابی فقط در حافظهٔ همین صفحه نگهداری می‌شود و با بستن یا رفرش مرورگر پاک می‌گردد — پیش از خروج، خروجی Excel یا PDF بگیرید.
   </footer>
-</main>
+</div>
 
 <script id="standards-data" type="application/json">[{"num": "1", "title_fa": "حاکمیت و رهبری سلامت", "title_en": "Health Governance & Leadership", "components": [{"code": "1.1", "title_fa": "حاکمیت و سياست گذاري", "title_en": "Governance & Policy‑Making", "intro": "کسب اطمینان از استقرار نظام حاکمیت و رهبری شفاف و مبتنی بر شواهد در شبکه بهداشت و درمان، به‌گونه‌ای که ساختارها، نقش‌ها، خط‌مشی‌ها و فرآیندهای تصمیم‌گیری به‌صورت رسمی تعریف و ابلاغ شده، تصمیمات مدیریتی بر اساس داده‌های سلامت اتخاذ گردد و از طریق پایش و پیگیری نظام‌مند، به تغییرات مستند و قابل ردیابی در برنامه‌ها، تخصیص منابع و نحوه ارائه خدمات منجر شود.", "standards": [{"code": "1.1.1", "text": "نقش‌های سیاست‌گذاری، اجرا و نظارت در ساختار حاکمیتی شبکه تفکیک و مستند شده است.", "level_fa": "زيرساختي", "level_en": "Foundational", "explanation": "بررسی کنید آیا سند یا نموداری وجود دارد که وظایف سیاست‌گذاری، اجرا و نظارت را از هم جدا و مکتوب کرده باشد."}, {"code": "1.1.2", "text": "شبکه دارای ساختار رسمی و مستند حاکمیتی شامل نمودار سازمانی، سطوح تصمیم‌گیری و شرح وظایف مدیران و کمیته‌ها است.", "level_fa": "زيرساختي", "level_en": "Foundational", "explanation": "شواهد لازم: نمودار سازمانی مصوب، سطوح تصمیم‌گیری تعریف‌شده و شرح وظایف مکتوب برای مدیران و کمیته‌ها."}, {"code": "1.1.3", "text": "جلسات منظم مديريت شبکه با دستورکار راهبردی و با حضور مدیران (شبکه، مراکز منتخب) حداقل هر دو ماه یکبار برگزار می‌شود.", "level_fa": "عملكردي", "level_en": "Implemented", "explanation": "صورتجلسات را بررسی کنید: آیا جلسات مدیریتی با دستورکار راهبردی حداقل هر دو ماه یک‌بار برگزار و مستند شده است؟"}, {"code": "1.1.4", "text": "تصمیمات کلیدی مبتنی بر داده‌ها و شواهد سلامت (شاخص‌های جمعیتی، عملکردی یا رضایت) اتخاذ مي‌شود.", "level_fa": "عملكردي", "level_en": "Implemented", "explanation": "نمونه‌ای از تصمیمات اخیر را بررسی کنید؛ آیا به داده‌های واقعی (جمعیتی، عملکردی، رضایت) استناد شده است؟"}, {"code": "1.1.5", "text": "تصمیم کلان اتخاذشده منجر به تغییر مستند و قابل ردیابی در برنامه، تخصیص منابع یا نحوه ارائه خدمات شده است.", "level_fa": "پيامدي", "level_en": "Outcome", "explanation": "آیا می‌توان یک تصمیم کلان مشخص را ردیابی کرد که به تغییر واقعی در برنامه، بودجه یا نحوه خدمت‌رسانی منجر شده باشد؟"}, {"code": "1.1.6", "text": "شبکه دارای سازوکار رسمی پایش و پیگیری اجرای تصمیمات مدیریتی است.", "level_fa": "عملكردي", "level_en": "Implemented", "explanation": "آیا سازوکار مدونی برای پیگیری و اطمینان از اجرای مصوبات مدیریتی وجود دارد؟"}, {"code": "1.1.7", "text": "خط‌مشی‌ها و دستورالعمل‌های کلان: شبکه دارای مجموعه‌ای مکتوب، مصوب و به‌روز از خط‌مشی‌ها، آیین‌نامه‌ها و دستورالعمل‌های کلان مدیریتی (مانند شرح وظایف کمیته‌ها، پروتکل نظارت) است.", "level_fa": "زيرساختي", "level_en": "Foundational", "explanation": "وجود مجموعه‌ای مکتوب و مصوب از خط‌مشی‌ها و دستورالعمل‌های کلان مدیریتی را بررسی کنید."}, {"code": "1.1.8", "text": "خط‌مشی‌ها و دستورالعمل‌های کلان شبکه علاوه بر تدوین و تصویب، به سطوح اجرایی ابلاغ شده است.", "level_fa": "عملكردي", "level_en": "Implemented", "explanation": "آیا خط‌مشی‌های تصویب‌شده رسماً به سطوح اجرایی ابلاغ شده‌اند؟ مدرک ابلاغ را بررسی کنید."}, {"code": "1.1.9", "text": "میزان آگاهی مدیران مراکز تابعه از خط‌مشی‌ها و تصمیمات کلان شبکه به‌صورت مستند ارزیابی می‌شود.", "level_fa": "عملكردي", "level_en": "Implemented", "explanation": "آیا ارزیابی مستندی از میزان آگاهی مدیران مراکز از خط‌مشی‌های کلان انجام شده است؟"}, {"code": "1.1.10", "text": "شبکه دارای سیاست‌ها و رویه‌های مدون حاکمیت داده شامل کیفیت، امنیت، محرمانگی، نگهداشت، اشتراک و مسئولیت‌پذیری داده است که به‌صورت رسمی تصویب و ابلاغ شده است.", "level_fa": "زيرساختي", "level_en": "Foundational", "explanation": "وجود سیاست مکتوب و مصوب حاکمیت داده (کیفیت، امنیت، محرمانگی، نگهداشت، اشتراک‌گذاری) را بررسی کنید."}, {"code": "1.1.11", "text": "داده‌های تولیدشده در شبکه (جمعیتی، عملکردی، مالی، رضایت‌مندی) به‌صورت منظم تحلیل شده و نتایج آن در جلسات تصمیم‌گیری مدیریتی مستنداً مورد استفاده قرار می‌گیرد.", "level_fa": "پيامدي", "level_en": "Outcome", "explanation": "آیا تحلیل داده‌های جمعیتی، عملکردی، مالی و رضایت واقعاً در جلسات تصمیم‌گیری استفاده و مستند شده است؟"}, {"code": "1.1.12", "text": "تصمیمات کلان و ساليانه مدیریتی شبکه، به‌طور مستند بر اساس تحلیل داده‌ها اتخاذ شده و منجر به تغییر قابل ردیابی در برنامه، تخصیص منابع یا نحوه ارائه خدمات شده است.", "level_fa": "پيامدي", "level_en": "Outcome", "explanation": "یک تصمیم کلان سالانه را انتخاب و بررسی کنید که آیا مستقیماً بر اساس تحلیل داده اتخاذ و ردیابی‌پذیر بوده است."}, {"code": "1.1.13", "text": "شبکه دارای سازوکار رسمی دریافت بازخورد مردم، شوراهای محلی یا ذی‌نفعان کلیدی در سطح سیاست‌گذاری و راهبری کلان شبکه است.", "level_fa": "عملكردي", "level_en": "Implemented", "explanation": "آیا مکانیزم رسمی برای دریافت بازخورد مردم و ذی‌نفعان در سطح سیاست‌گذاری کلان شبکه وجود دارد؟"}, {"code": "1.1.14", "text": "نتایج بازخوردها مردم، شوراهای محلی و ساير ذی‌نفعان کلیدی در سطح سیاست‌گذاری لحاظ شده است.", "level_fa": "پيامدي", "level_en": "Outcome", "explanation": "آیا شواهدی وجود دارد که بازخوردهای دریافتی واقعاً در تصمیمات سیاست‌گذاری شبکه لحاظ شده‌اند؟"}, {"code": "1.1.15", "text": "نمایندگان جامعه، شوراهای محلی یا ذی‌نفعان کلیدی به‌صورت مستند حداقل در یکی از فرآیندهای تدوین سیاست، اصلاح برنامه يا اولویت‌بندی منابع ساليانه مشاركت داشته اند.", "level_fa": "پيامدي", "level_en": "Outcome", "explanation": "آیا نماینده جامعه یا شورای محلی مستنداً در حداقل یکی از فرآیندهای سیاست‌گذاری یا تخصیص منابع مشارکت داشته است؟"}]}, {"code": "1.2", "title_fa": "حاكميت و مدیریت ریسک", "title_en": "Governance & Risk Management", "intro": "کسب اطمینان از استقرار نظام پاسخگویی مدیریتی و مدیریت فعال ریسک‌های تصمیم‌گیری در شبکه بهداشت و درمان، به‌گونه‌ای که ریسک‌های مدیریتی به‌صورت نظام‌مند شناسایی، تحلیل و کنترل شده و نتایج مدیریت ریسک منجر به اصلاح تصمیمات کلان، خط‌مشی‌ها یا فرآیندهای مدیریتی شبکه شود.", "standards": [{"code": "1.2.1", "text": "شبکه دارای فرآیند مستند شناسایی، تحلیل و اولویت‌بندی ریسک‌ها در سطوح راهبردی، عملیاتی و پاسخگویی اجتماعی مرتبط با تصمیم‌گیری‌های کلان است.", "level_fa": "زيرساختي", "level_en": "Foundational", "explanation": "وجود فرآیند مستند شناسایی و اولویت‌بندی ریسک‌های راهبردی و عملیاتی مرتبط با تصمیمات کلان را بررسی کنید."}, {"code": "1.2.2", "text": "شبکه بر اساس اولویت‌بندی و شناسايي و كنترل ریسک‌هاي مديريتي تصميم گيري مي‌كند.", "level_fa": "پيامدي", "level_en": "Outcome", "explanation": "آیا تصمیمات مدیریتی بر اساس اولویت‌بندی ریسک‌های شناسایی‌شده اتخاذ می‌شوند؟ نمونه مستند بخواهید."}, {"code": "1.2.3", "text": "برای ریسک‌های اولویت‌دار شناسایی‌شده، برنامه‌های کنترلی و اقدامات کاهنده ریسک طراحی، اجرا و پایش می‌شود.", "level_fa": "عملكردي", "level_en": "Implemented", "explanation": "برای ریسک‌های اولویت‌دار، آیا برنامه کنترلی مشخص طراحی، اجرا و پایش شده است؟"}, {"code": "1.2.4", "text": "نتایج مدیریت ریسک‌های مدیریتی منجر به اصلاح تصمیمات کلان، خط‌مشی یا فرآیند مدیریتی شبکه در طول سال شده است.", "level_fa": "پيامدي", "level_en": "Outcome", "explanation": "آیا نتیجه مدیریت ریسک منجر به اصلاح واقعی یک تصمیم، خط‌مشی یا فرآیند مدیریتی شده است؟"}]}, {"code": "1.3", "title_fa": "مدیریت مالی و تدارکات", "title_en": "Financial & Procurement Management", "intro": "كسب اطمینان از اینکه منابع مالی و تدارکاتی شبکه بهداشت به‌صورت کارا، شفاف، پاسخگو و پایدار برنامه‌ریزی، تخصیص، مصرف و پایش می‌شوند؛ به‌گونه‌ای که اجرای برنامه‌های بهداشتی دچار وقفه نشده و اصل صرفه‌اقتصادی، عدالت در تخصیص و مدیریت ریسک رعایت شود.", "standards": [{"code": "1.3.1", "text": "بودجه سالانه شبکه بر اساس برنامه عملیاتی مصوب و اولویت‌های منتخب سلامت تدوین و تأمین می‌شود.", "level_fa": "پيامدي", "level_en": "Foundational", "explanation": "بررسی کنید بودجه سالانه شبکه بر مبنای برنامه عملیاتی مصوب و اولویت‌های سلامت تدوین شده باشد."}, {"code": "1.3.2", "text": "فرآیند تخصیص بودجه سالانه شبکه شفاف، مستند و قابل ردیابی است.", "level_fa": "پيامدي", "level_en": "Outcome", "explanation": "شفافیت و قابلیت ردیابی فرآیند تخصیص بودجه سالانه را از طریق اسناد مالی بررسی کنید."}, {"code": "1.3.3", "text": "تخصیص منابع مالی و تدارکاتی با در نظر گرفتن بار خدمت، جمعیت و سطح محرومیت مراکز تابعه انجام شده و تفاوت‌های موجود مستند و توجیه‌پذیر است.", "level_fa": "پيامدي", "level_en": "Outcome", "explanation": "آیا در تخصیص منابع، بار خدمت و محرومیت مراکز لحاظ شده و تفاوت‌ها مستند و توجیه‌پذیرند؟"}, {"code": "1.3.4", "text": "نظام مشخصی برای پایش و کنترل منظم هزینه‌ها در مقایسه با بودجه مصوب وجود دارد.", "level_fa": "پيامدي", "level_en": "Implemented", "explanation": "وجود نظام منظم پایش و مقایسه هزینه‌های واقعی با بودجه مصوب را بررسی کنید."}, {"code": "1.3.5", "text": "انحرافات بودجه‌ای به‌صورت حداقل شش‌ماهه تحلیل و اقدامات اصلاحی مستند انجام می‌شود.", "level_fa": "پيامدي", "level_en": "Outcome", "explanation": "آیا حداقل هر شش ماه یک‌بار انحرافات بودجه‌ای تحلیل و اقدام اصلاحی مستند انجام می‌شود؟"}, {"code": "1.3.6", "text": "شبکه دارای شاخص‌ها و سازوکار تحلیل هزینه‌ها در ارتباط با حجم خدمات، جمعیت هدف و نتایج منتخب سلامت است.", "level_fa": "عملكردي", "level_en": "Implemented", "explanation": "وجود شاخص و سازوکار تحلیل هزینه در ارتباط با حجم خدمات و نتایج سلامت را بررسی کنید."}, {"code": "1.3.7", "text": "تحلیل هزینه–نتیجه نشان می‌دهد که برنامه یا خدمت معين، هزینه‌های کم‌اثر شناسایی شده و منابع به خدمات مؤثرتر بازتخصیص داده شده است.", "level_fa": "پيامدي", "level_en": "Outcome", "explanation": "آیا تحلیل هزینه–نتیجه واقعاً به شناسایی خدمات کم‌اثر و بازتخصیص منابع منجر شده است؟"}, {"code": "1.3.8", "text": "خرید کالا و خدمات شبکه شفاف، مستند و مطابق مقررات مالی و معاملاتی انجام می‌شود.", "level_fa": "پيامدي", "level_en": "Outcome", "explanation": "شفافیت، مستندسازی و انطباق خرید کالا و خدمات با مقررات مالی و معاملاتی را بررسی کنید."}, {"code": "1.3.9", "text": "فرآیند خرید و تأمین به‌گونه‌ای مدیریت می‌شود که کمبود یا اختلال در ارائه خدمات اساسی مراکز تابعه ایجاد نشود.", "level_fa": "پيامدي", "level_en": "Outcome", "explanation": "آیا فرآیند خرید به‌گونه‌ای مدیریت می‌شود که خدمات اساسی مراکز دچار کمبود یا وقفه نشود؟"}, {"code": "1.3.10", "text": "سامانه یا دفتر ثبت و تحویل اموال سرمایه‌ای شبکه به‌روز و کامل است.", "level_fa": "پيامدي", "level_en": "Outcome", "explanation": "به‌روز و کامل بودن سامانه یا دفتر ثبت اموال سرمایه‌ای شبکه را بررسی کنید."}, {"code": "1.3.11", "text": "بازرسی‌های دوره‌ای از وضعیت نگهداری و نحوه استفاده از اموال و تجهیزات انجام می‌شود.", "level_fa": "پيامدي", "level_en": "Implemented", "explanation": "وجود بازرسی‌های دوره‌ای مستند از نگهداری و استفاده صحیح از اموال و تجهیزات را بررسی کنید."}, {"code": "1.3.12", "text": "شواهدی از نگهداری پیشگیرانه، کاهش خرابی یا بهبود استفاده از تجهیزات کلیدی در مراکز تابعه وجود دارد.", "level_fa": "پيامدي", "level_en": "Outcome", "explanation": "آیا شواهدی از نگهداری پیشگیرانه یا کاهش خرابی تجهیزات کلیدی در مراکز تابعه وجود دارد؟"}, {"code": "1.3.13", "text": "شبکه دارای فرآیند شناسایی، تحلیل و مدیریت ریسک‌های مالی و تدارکاتی (کمبود اقلام حیاتی، تأخیر تأمین، خرابی تجهیزات حیاتی) است.", "level_fa": "پيامدي", "level_en": "Implemented", "explanation": "وجود فرآیند شناسایی و مدیریت ریسک‌های مالی و تدارکاتی (کمبود اقلام حیاتی، خرابی تجهیزات) را بررسی کنید."}, {"code": "1.3.14", "text": "اقدامات کنترلی و اصلاحی تعریف‌شده برای ریسک‌های مالی و تدارکاتی پایش شده و اثربخشی آنها ارزیابی می‌شود.", "level_fa": "پيامدي", "level_en": "Outcome", "explanation": "آیا اقدامات کنترلی برای ریسک‌های مالی و تدارکاتی پایش شده و اثربخشی آن‌ها ارزیابی می‌شود؟"}]}]}, {"num": "2", "title_fa": "مديريت منابع انساني", "title_en": "Human Resource Management", "components": [{"code": "2.1", "title_fa": "به‌کارگیری و چینش منابع انسانی", "title_en": "Human Resource Planning, Recruitment & Deployment", "intro": "کسب اطمینان از برنامه‌ریزی، تأمین، به‌کارگیری و توزیع نظام‌مند منابع انسانی شبکه بر اساس بار خدمت، جمعیت تحت پوشش و سطح محرومیت، به‌نحوی که نیروی انسانی شایسته، واجد صلاحیت و آگاه به شرح وظایف، در جایگاه مناسب مستقر شده و زمینه ارائه خدمات سلامت باکیفیت فراهم می‌باشد.", "standards": [{"code": "2.1.1", "text": "شبکه دارای برنامه نیازسنجی و تأمین نیروی انسانی مبتنی بر بار خدمت، جمعیت تحت پوشش و سطح محرومیت است.", "level_fa": "عملكردي", "level_en": "Implemented", "explanation": "وجود برنامه نیازسنجی نیروی انسانی مبتنی بر بار خدمت، جمعیت و سطح محرومیت را بررسی کنید."}, {"code": "2.1.2", "text": "کمبودهای بحرانی نیروی انسانی بلافاصله شناسایی‌ شده و ضمن تامين اقدام به عمل آمده مستند مي‌شود.", "level_fa": "پيامدي", "level_en": "Outcome", "explanation": "آیا کمبودهای بحرانی نیروی انسانی به‌سرعت شناسایی و اقدام تأمین آن مستند شده است؟"}, {"code": "2.1.3", "text": "توزیع نیروی انسانی در مراکز و پایگاه‌ها مطابق برنامه نیازسنجی و ضوابط ابلاغی انجام می‌شود.", "level_fa": "پيامدي", "level_en": "Outcome", "explanation": "آیا توزیع نیروی انسانی در مراکز مطابق برنامه نیازسنجی و ضوابط ابلاغی صورت گرفته است؟"}, {"code": "2.1.4", "text": "شرح وظایف و ارزیابی عملکرد: کلیه پرسنل شبکه دارای شرح وظایف مکتوب و به‌روز بوده و نظام منظم ارزیابی عملکرد مبتنی بر شایستگی حرفه‌ای برای آنان اجرا می‌شود.", "level_fa": "عملكردي", "level_en": "Implemented", "explanation": "وجود شرح وظایف مکتوب و نظام ارزیابی عملکرد مبتنی بر شایستگی برای همه پرسنل را بررسی کنید."}, {"code": "2.1.5", "text": "کارکنان دارای شرح وظایف مکتوب، به‌روز و ابلاغ‌شده متناسب با شغل خود هستند.", "level_fa": "زيرساختي", "level_en": "Foundational", "explanation": "آیا هر کارمند شرح وظایف مکتوب، به‌روز و ابلاغ‌شده متناسب با شغل خود دارد؟"}, {"code": "2.1.6", "text": "معیارهای شایستگی حرفه‌ای و حدود انتظارات هر شغل تدوین شده و به‌کارگیری کارکنان پس از احراز صلاحیت انجام می‌شود.", "level_fa": "عملكردي", "level_en": "Implemented", "explanation": "وجود معیارهای مدون شایستگی حرفه‌ای برای هر شغل و به‌کارگیری پس از احراز صلاحیت را بررسی کنید."}, {"code": "2.1.7", "text": "تغییرات عمده در چینش یا تأمین نیروی انسانی (افزایش، جابه‌جایی یا کاهش) بر اساس بازنگری مستند نیازسنجی و با تأیید مرجع ذی‌صلاح انجام می‌شود.", "level_fa": "عملكردي", "level_en": "Implemented", "explanation": "آیا تغییرات عمده در چینش نیروی انسانی بر اساس بازنگری مستند و تأیید مرجع ذی‌صلاح انجام می‌شود؟"}]}, {"code": "2.2", "title_fa": "نگهداشت، توسعه و انگیزش منابع انسانی", "title_en": "Human Resource Retention, Development & Engagement", "intro": "کسب اطمینان از استقرار نظام مؤثر نگهداشت، توانمندسازی و انگیزش منابع انسانی از طریق ارزیابی منظم عملکرد، توسعه شایستگی‌های حرفه‌ای، آموزش اثربخش، جانشین‌پروری، ارتقای رضایت شغلی و مشارکت کارکنان، به‌نحوی که منجر به بهبود مستند عملکرد، افزایش ماندگاری و ارتقای کیفیت خدمات سلامت می‌باشد.", "standards": [{"code": "2.2.1", "text": "ارزیابی عملکرد کارکنان حداقل به‌صورت فصلی و بر اساس معیارهای مدون انجام می‌شود.", "level_fa": "عملكردي", "level_en": "Implemented", "explanation": "آیا ارزیابی عملکرد کارکنان حداقل فصلی و بر اساس معیارهای از پیش تعیین‌شده انجام می‌شود؟"}, {"code": "2.2.2", "text": "نتایج ارزیابی عملکرد منجر به اقدامات مستند شامل آموزش، جابه‌جایی، تقدیر یا اصلاح عملکرد می‌شود.", "level_fa": "پيامدي", "level_en": "Outcome", "explanation": "آیا نتایج ارزیابی عملکرد به اقدام مستند (آموزش، جابه‌جایی، تقدیر یا اصلاح) منجر می‌شود؟"}, {"code": "2.2.3", "text": "برنامه آموزشی سالانه بر اساس نیازسنجی آموزشی و برنامه توسعه فردی کارکنان تدوین و اجرا می‌شود.", "level_fa": "عملكردي", "level_en": "Implemented", "explanation": "وجود برنامه آموزشی سالانه مبتنی بر نیازسنجی و توسعه فردی کارکنان را بررسی کنید."}, {"code": "2.2.4", "text": "اثربخشی برنامه‌های آموزشی ارزیابی شده و بر اساس نتایج آن اقدامات اصلاحی انجام می‌شود.", "level_fa": "پيامدي", "level_en": "Outcome", "explanation": "آیا اثربخشی دوره‌های آموزشی سنجیده شده و بر اساس نتایج آن اصلاحی صورت گرفته است؟"}, {"code": "2.2.5", "text": "کارکنان نسبت به شرح وظایف خود آگاهی مستند دارند و بر اساس آن انجام وظیفه می‌کنند.", "level_fa": "عملكردي", "level_en": "Implemented", "explanation": "آیا کارکنان از شرح وظایف خود آگاهی مستند دارند و مطابق آن عمل می‌کنند؟"}, {"code": "2.2.6", "text": "رضایت کارکنان حداقل دو بار در سال و با فاصله شش ماه ارزیابی و بر اساس نتایج آن، اقدامات اصلاحی/ برنامه بهبود مؤثر اجرا می‏شود.", "level_fa": "عملكردي", "level_en": "Implemented", "explanation": "آیا رضایت کارکنان حداقل دوبار در سال (با فاصله ۶ ماه) سنجیده و اقدام بهبود اجرا شده است؟"}, {"code": "2.2.7", "text": "بر اساس نتایج رضایت سنجي کارکنان اقدامات اصلاحی/ برنامه بهبود مؤثر اجرا می‏شود.", "level_fa": "پيامدي", "level_en": "Outcome", "explanation": "آیا اقدام اصلاحی بر مبنای نتایج رضایت‌سنجی کارکنان طراحی و اجرا شده است؟"}, {"code": "2.2.8", "text": "برنامه جانشین‌پروری و انتقال تجربه برای مشاغل کلیدی تدوین و اجرا می‌شود.", "level_fa": "پيامدي", "level_en": "Outcome", "explanation": "وجود برنامه جانشین‌پروری و انتقال تجربه برای مشاغل کلیدی را بررسی کنید."}, {"code": "2.2.9", "text": "کارکنان نمونه بر اساس شاخص‌های کلیدی مؤثر بر کیفیت عملکرد شناسایی و مورد تشویق قرار می‌گیرند.", "level_fa": "پيامدي", "level_en": "Outcome", "explanation": "آیا کارکنان نمونه بر اساس شاخص‌های عملکردی شناسایی و تشویق می‌شوند؟"}, {"code": "2.2.10", "text": "سازوکارهای رسمی برای دریافت نظرات، مدیریت شکایات و پیشنهادات کارکنان وجود داشته و فعال است.", "level_fa": "زيرساختي", "level_en": "Foundational", "explanation": "وجود و فعال بودن سازوکار رسمی دریافت نظرات و شکایات کارکنان را بررسی کنید."}, {"code": "2.2.11", "text": "نرخ ماندگاری یا ترک خدمت مشاغل در شبكه به‌صورت سالانه پایش شده و نتایج آن در تصمیم‌گیری‌های مدیریتی و برنامه‌های نگهداشت نیروی انسانی استفاده می‌شود.", "level_fa": "عملكردي", "level_en": "Implemented", "explanation": "آیا نرخ ترک خدمت یا ماندگاری کارکنان سالانه پایش و در تصمیمات مدیریتی استفاده می‌شود؟"}]}, {"code": "2.3", "title_fa": "بهداشت، ایمنی و سلامت محیط کار", "title_en": "Occupational Health, Safety & Workplace Well‑Being", "intro": "کسب اطمینان از استقرار نظام پیشگیرانه و پایدار بهداشت، ایمنی و سلامت محیط کار از طریق شناسایی و کنترل مخاطرات شغلی، آموزش کارکنان، مدیریت حوادث و شبه‌حوادث و پایش اثربخشی اقدامات اصلاحی، به‌منظور حفظ سلامت کارکنان و افزایش تاب‌آوری نیروی انسانی می‌باشد.", "standards": [{"code": "2.3.1", "text": "وسایل حفاظت فردی متناسب با فعالیت کارکنان در دسترس بوده و آموزش استفاده صحیح از آن ارائه می‌شود.", "level_fa": "زيرساختي", "level_en": "Foundational", "explanation": "دسترسی به وسایل حفاظت فردی متناسب با کار و آموزش استفاده صحیح از آن را بررسی کنید."}, {"code": "2.3.2", "text": "برنامه پیشگیری، گزارش‌دهی و بررسی حوادث و شبه‌حوادث شغلی تدوین و اجرا می‌شود.", "level_fa": "عملكردي", "level_en": "Implemented", "explanation": "وجود برنامه پیشگیری، گزارش‌دهی و بررسی حوادث و شبه‌حوادث شغلی را بررسی کنید."}, {"code": "2.3.3", "text": "بازدیدهای دوره‌ای بهداشت محیط و ایمنی از مراکز انجام شده و منجر به اقدامات اصلاحی مستند می‌شود.", "level_fa": "عملكردي", "level_en": "Implemented", "explanation": "آیا بازدیدهای دوره‌ای بهداشت محیط و ایمنی انجام و منجر به اقدام اصلاحی مستند شده است؟"}, {"code": "2.3.4", "text": "آموزش‌های بهداشت محیط و ایمنی متناسب با مخاطرات شایع شغلی ارائه می‌شود.", "level_fa": "عملكردي", "level_en": "Implemented", "explanation": "وجود آموزش‌های بهداشت محیط و ایمنی متناسب با مخاطرات شایع شغلی را بررسی کنید."}, {"code": "2.3.5", "text": "اقدامات اصلاحی حوزه ایمنی و سلامت محیط کار پس از گذشت زمان مجدداً پایش شده و پایداری نتایج ارزیابی می‌شود.", "level_fa": "پيامدي", "level_en": "Outcome", "explanation": "آیا پایداری نتایج اقدامات اصلاحی ایمنی پس از مدتی دوباره پایش شده است؟"}, {"code": "2.3.6", "text": "شاخص‌های منتخب حوادث شغلی (مانند نرخ بروز حادثه یا روزهای کاری از دست‌رفته) به‌صورت دوره‌ای پایش و روند آن تحلیل می‌شود.", "level_fa": "عملكردي", "level_en": "Implemented", "explanation": "پایش دوره‌ای شاخص‌های حوادث شغلی و تحلیل روند آن را بررسی کنید."}]}]}, {"num": "3", "title_fa": "نظام اطلاعات سلامت", "title_en": "Health Information System", "components": [{"code": "3.1", "title_fa": "نظام اطلاعات سلامت یکپارچه", "title_en": "Integrated Health Information System & Data Governance", "intro": "کسب اطمینان از استقرار و بهره‌برداری از یک نظام اطلاعات سلامت یکپارچه، امن و مبتنی بر حاکمیت داده، به‌منظور ثبت کامل، به‌روز، صحیح و قابل اتکای داده‌های سلامت جمعیت و خدمات، به‌گونه‌ای که کیفیت، محرمانگی و صحت اطلاعات تضمین شده و بستر لازم برای استفاده اثربخش از داده‌ها در مدیریت و ارائه خدمت فراهم می‌باشد.", "standards": [{"code": "3.1.1", "text": "حداقل ۸۵٪ جمعیت ساکن در محدوده تحت پوشش شبکه در سامانه اطلاعات سلامت ثبت‌نام شده‌اند.", "level_fa": "زيرساختي", "level_en": "Foundational", "explanation": "درصد جمعیت ثبت‌نام‌شده در سامانه اطلاعات سلامت را بررسی کنید؛ حداقل باید ۸۵٪ باشد."}, {"code": "3.1.2", "text": "فرآیند به‌روزرسانی فعال اطلاعات جمعیتی (تولد، فوت، مهاجرت، جابه‌جایی) اجرا و حداقل سالی یک‌بار مستند می‌شود.", "level_fa": "زيرساختي", "level_en": "Foundational", "explanation": "آیا فرآیند به‌روزرسانی اطلاعات جمعیتی (تولد، فوت، مهاجرت) حداقل سالی یک‌بار اجرا و مستند شده است؟"}, {"code": "3.1.3", "text": "داده‌های کلیدی خدمات سلامت در بازه زمانی تعیین‌شده در سامانه ثبت می‌شوند.", "level_fa": "عملكردي", "level_en": "Implemented", "explanation": "آیا داده‌های کلیدی خدمات سلامت در بازه زمانی مقرر در سامانه ثبت می‌شوند؟"}, {"code": "3.1.4", "text": "نرخ تکمیل‌شدگی داده‌های کلیدی خدمات سلامت حداقل ۹۰٪ است.", "level_fa": "عملكردي", "level_en": "Implemented", "explanation": "نرخ تکمیل‌شدگی داده‌های کلیدی خدمات را بررسی کنید؛ حداقل باید ۹۰٪ باشد."}, {"code": "3.1.5", "text": "کنترل‌های دوره‌ای برای شناسایی و اصلاح ثبت صوری، تکراری یا نادرست داده‌های کلیدی انجام می‌شود.", "level_fa": "عملكردي", "level_en": "Implemented", "explanation": "وجود کنترل‌های دوره‌ای برای شناسایی و اصلاح ثبت صوری، تکراری یا نادرست داده‌ها را بررسی کنید."}, {"code": "3.1.6", "text": "میزان تطابق داده‌های جمعیتی و خدمتی سامانه با واقعیت میدانی حداقل هر سه ماه یک‌بار از طریق نمونه‌گیری بررسی و مستند می‌شود.", "level_fa": "عملكردي", "level_en": "Implemented", "explanation": "آیا هر سه ماه یک‌بار از طریق نمونه‌گیری میدانی، تطابق داده‌های سامانه با واقعیت بررسی می‌شود؟"}, {"code": "3.1.7", "text": "بر اساس نتایج ارزیابی صحت داده‌ها، اقدامات اصلاحی و آموزش کاربران اجرا و مستند می‌شود.", "level_fa": "عملكردي", "level_en": "Implemented", "explanation": "آیا بر اساس نتایج ارزیابی صحت داده، اقدام اصلاحی و آموزش کاربران سامانه اجرا شده است؟"}, {"code": "3.1.8", "text": "نقش‌ها و مسئولیت‌های مشخص برای مالک داده، مسئول کیفیت داده و کاربران سامانه تعریف و اجرا می‌شود.", "level_fa": "زيرساختي", "level_en": "Foundational", "explanation": "آیا نقش‌ها و مسئولیت‌های مالک داده، مسئول کیفیت داده و کاربران سامانه به‌روشنی تعریف شده‌اند؟"}, {"code": "3.1.9", "text": "سطح‌بندی دسترسی کاربران به سامانه مبتنی بر نقش بوده و تمهیدات امنیت و محرمانگی داده‌های سلامت اعمال شده است.", "level_fa": "عملكردي", "level_en": "Implemented", "explanation": "وجود سطح‌بندی دسترسی کاربران بر اساس نقش و تمهیدات امنیت و محرمانگی داده را بررسی کنید."}]}, {"code": "3.2", "title_fa": "استفاده از اطلاعات سلامت", "title_en": "Use of Health Information", "intro": "کسب اطمینان از استفاده اثربخش، مستمر و نظام‌مند از داده‌های نظام اطلاعات سلامت و ابزارهای سلامت دیجیتال در تصمیم‌گیری‌های مدیریتی، پایش عملکرد، برنامه‌ریزی، بهبود فرآیندهای ارائه خدمت و ارتقای دسترسی و تداوم مراقبت، به‌نحوی که منجر به اقدامات اصلاحی و بهبود مستند عملکرد و خدمات سلامت می‌باشد.", "standards": [{"code": "3.2.1", "text": "مدیران و مسئولان شبکه به گزارش‌ها و داشبوردهای تحلیلی کلیدی سامانه دسترسی دارند.", "level_fa": "عملكردي", "level_en": "Implemented", "explanation": "آیا مدیران شبکه به گزارش‌ها و داشبوردهای تحلیلی کلیدی سامانه دسترسی دارند؟"}, {"code": "3.2.2", "text": "بر اساس گزارش‌های تحلیلی سامانه، اقدامات اصلاحی یا برنامه‌های بهبود تعریف، اجرا و پایش می‌شود.", "level_fa": "پيامدي", "level_en": "Outcome", "explanation": "آیا بر اساس گزارش‌های تحلیلی سامانه، اقدام اصلاحی یا برنامه بهبود تعریف و اجرا شده است؟"}, {"code": "3.2.3", "text": "مراکز و پایگاه‌های تابعه شبکه از داده‌های سامانه برای پایش عملکرد، پوشش خدمات یا بهبود فرآیند ارائه خدمت استفاده می‌کنند.", "level_fa": "عملكردي", "level_en": "Implemented", "explanation": "آیا مراکز تابعه از داده‌های سامانه برای پایش عملکرد یا بهبود فرآیند خدمت استفاده می‌کنند؟"}, {"code": "3.2.4", "text": "شبکه از ابزارهای سلامت دیجیتال (پیامک، تماس تلفنی، تله‌مشاوره) برای پیگیری بیماران، کاهش قطع مراقبت و افزایش دسترسی استفاده می‌کند.", "level_fa": "عملكردي", "level_en": "Implemented", "explanation": "استفاده از ابزارهای سلامت دیجیتال (پیامک، تماس، تله‌مشاوره) برای پیگیری بیماران را بررسی کنید."}, {"code": "3.2.5", "text": "مداخلات اجرایی کلیدی، به‌صورت مستند و مبتنی بر تحلیل داده‌های نظام اطلاعات سلامت اتخاذ شده و منجر به بهبود قابل اندازه‌گیری شاخص‌های عملکرد، پوشش خدمت یا تداوم مراقبت می‌شود.", "level_fa": "پيامدي", "level_en": "Outcome", "explanation": "آیا حداقل یک مداخله اجرایی کلیدی بر مبنای تحلیل داده‌های سامانه منجر به بهبود قابل اندازه‌گیری شده است؟"}]}]}, {"num": "4", "title_fa": "سلامت جمعیت و عدالت", "title_en": "Population Health & Equity", "components": [{"code": "4.1", "title_fa": "برنامه‌ریزی و عملکرد مبتنی بر سلامت جمعیت", "title_en": "Population Health–Based Planning & Performance Management", "intro": "تدوین، تصویب، ابلاغ و اجرای برنامه عملیاتی سالانه شبکه بهداشت و درمان بر اساس اولویت‌های تحلیل وضعیت سلامت، منابع در دسترس و ظرفیت‌های اجرایی، به‌گونه‌ای که اجرای برنامه‌ها به‌صورت نظام‌مند پایش شده و منجر به بهبود قابل اندازه‌گیری حداقل یکی از شاخص‌های وضعیت سلامت جمعیت هدف شود.", "standards": [{"code": "4.1.1", "text": "برنامه عملیاتی سالانه شبکه با اهداف کمی، فعالیت‌های مشخص، مسئولان، زمان‌بندی و منابع مورد نیاز تدوین، مصوب و ابلاغ شده است.", "level_fa": "عملكردي", "level_en": "Implemented", "explanation": "وجود برنامه عملیاتی سالانه با اهداف کمی، فعالیت مشخص، مسئول و زمان‌بندی تدوین‌شده را بررسی کنید."}, {"code": "4.1.2", "text": "اهداف برنامه عملیاتی سالانه شبکه بر اساس اولویت‌های تحلیل وضعیت سلامت و داده‌های پایه و منابع در دسترس تعيين شده است.", "level_fa": "عملكردي", "level_en": "Implemented", "explanation": "آیا اهداف برنامه عملیاتی بر اساس تحلیل وضعیت سلامت و داده‌های واقعی تعیین شده‌اند؟"}, {"code": "4.1.3", "text": "مسئولان واحدها، مراکز و پایگاه‌ها نسبت به اجزای برنامه عملیاتی مرتبط با خود آگاهی مستند دارند و اجرای آن را طبق زمان‌بندی پیگیری می‌کنند.", "level_fa": "عملكردي", "level_en": "Implemented", "explanation": "آیا مسئولان واحدها از اجزای برنامه عملیاتی مربوط به خود آگاهی مستند دارند و پیگیری می‌کنند؟"}, {"code": "4.1.4", "text": "شبکه دارای سازوکار مستند پایش پیشرفت برنامه عملیاتی بوده و در صورت انحراف، اقدام اصلاحی انجام می‌شود.", "level_fa": "عملكردي", "level_en": "Implemented", "explanation": "وجود سازوکار مستند پایش پیشرفت برنامه عملیاتی و اقدام اصلاحی در صورت انحراف را بررسی کنید."}, {"code": "4.1.5", "text": "علاوه بر شاخص‌های پیشرفت برنامه، حداقل یک شاخص وضعیت سلامت هدف برای هر برنامه پایش می‌شود.", "level_fa": "عملكردي", "level_en": "Implemented", "explanation": "آیا برای هر برنامه، حداقل یک شاخص وضعیت سلامت هدف (نه فقط شاخص اجرا) پایش می‌شود؟"}, {"code": "4.1.6", "text": "اجرای برنامه‌های عملیاتی منجر به بهبود مستند حداقل یکی از شاخص‌های وضعیت سلامت هدف در جمعیت تحت پوشش شده است.", "level_fa": "پيامدي", "level_en": "Outcome", "explanation": "آیا اجرای برنامه عملیاتی منجر به بهبود مستند حداقل یک شاخص سلامت هدف در جمعیت شده است؟"}]}, {"code": "4.2", "title_fa": "سلامت جمعیت و اولویت‌بندی مداخلات", "title_en": "Population Health Assessment & Priority Setting", "intro": "کسب اطمینان از انجام تحلیل نظام‌مند، مستمر و مبتنی بر شواهد از وضعیت سلامت جمعیت تحت پوشش شبکه، با اتکا به داده‌های ثبتی و میدانی به‌روز و با دربرگرفتن عوامل اجتماعی، اقتصادی و محیطی مؤثر بر سلامت، و بهره‌گیری مستند از نتایج این تحلیل در تصمیم‌گیری مدیریتی، اولویت‌بندی مسائل و مداخلات بهداشتی شبکه با مشارکت صاحبان فرآیند و بر اساس معیارهای از پیش تعیین‌شده، به‌منظور هدایت مؤثر برنامه‌ها و تخصیص بهینه منابع می‌باشد.", "standards": [{"code": "4.2.1", "text": "شبکه دارای گزارش مدون و مستند تحلیل وضعیت سلامت جمعیت تحت پوشش است که حداقل هر ۶ ماه یک‌بار با استفاده از داده‌های ثبتی و میدانی به‌روزرسانی می‌شود.", "level_fa": "زيرساختي", "level_en": "Foundational", "explanation": "وجود گزارش مدون تحلیل وضعیت سلامت جمعیت که هر ۶ ماه به‌روزرسانی شود را بررسی کنید."}, {"code": "4.2.2", "text": "تحلیل وضعیت سلامت شامل عوامل اجتماعی، اقتصادی و محیطی مؤثر بر سلامت جمعیت است.", "level_fa": "عملكردي", "level_en": "Implemented", "explanation": "آیا تحلیل وضعیت سلامت شامل عوامل اجتماعی، اقتصادی و محیطی مؤثر بر سلامت است؟"}, {"code": "4.2.3", "text": "نتایج تحلیل وضعیت سلامت به‌صورت مستند در تصمیم‌گیری و اولویت‌بندی برنامه‌های شبکه مورد استفاده قرار گرفته است.", "level_fa": "عملكردي", "level_en": "Implemented", "explanation": "آیا نتایج تحلیل وضعیت سلامت مستنداً در تصمیم‌گیری و اولویت‌بندی برنامه‌ها استفاده شده است؟"}, {"code": "4.2.4", "text": "مشکلات و مداخلات بهداشتی با مشارکت صاحبان فرآیند و بر اساس معیارهای از پیش تعیین‌شده (مانند بار بیماری، امکان‌پذیری، منابع) اولویت‌بندی و مستند شده‌اند.", "level_fa": "عملكردي", "level_en": "Implemented", "explanation": "آیا مشکلات و مداخلات بر اساس معیارهای از پیش تعیین‌شده (بار بیماری، امکان‌پذیری، منابع) اولویت‌بندی شده‌اند؟"}]}, {"code": "4.3", "title_fa": "عدالت در سلامت و مدیریت نابرابری‌های جمعیتی", "title_en": "Health Equity & Management of Population Health Inequalities", "intro": "كسب اطمینان از استقرار فرآیند نظام‌مند شناسایی، پایش و تحلیل نابرابری‌های سلامت بین مناطق و گروه‌های جمعیتی، و بهره‌گیری از نتایج آن در طراحی، اجرا و ارزیابی مداخلات هدفمند، تخصیص عادلانه منابع و کاهش مستند شکاف‌های سلامت در جمعیت تحت پوشش شبکه می‌باشد.", "standards": [{"code": "4.3.1", "text": "فهرست و نقشه به‌روز مناطق و گروه‌های جمعیتی آسیب‌پذیر بر اساس داده‌های جمعیتی، اقتصادی–اجتماعی و شاخص‌های سلامت تهیه شده و به‌طور منظم بازبینی می‌شود.", "level_fa": "زيرساختي", "level_en": "Foundational", "explanation": "وجود فهرست و نقشه به‌روز مناطق و گروه‌های آسیب‌پذیر بر اساس داده‌های جمعیتی را بررسی کنید."}, {"code": "4.3.2", "text": "یافته‌های مربوط به مناطق و گروه‌های آسیب‌پذیر به‌صورت مستند در اولویت‌بندی برنامه‌ها، طراحی مداخلات و تخصیص منابع شبکه مورد استفاده قرار می‌گیرد.", "level_fa": "عملكردي", "level_en": "Implemented", "explanation": "آیا یافته‌های مربوط به گروه‌های آسیب‌پذیر در اولویت‌بندی برنامه و تخصیص منابع استفاده شده است؟"}, {"code": "4.3.3", "text": "شکاف شاخص‌های کلان سلامت به تفکیک منطقه جغرافیایی و گروه‌های جمعیتی آسیب‌پذیر محاسبه، پایش و مستندسازی می‌شود.", "level_fa": "عملكردي", "level_en": "Implemented", "explanation": "آیا شکاف شاخص‌های سلامت به تفکیک منطقه و گروه آسیب‌پذیر محاسبه و مستند می‌شود؟"}, {"code": "4.3.4", "text": "روند تغییر شکاف شاخص‌های کلان سلامت، فاصله با میانگین شبکه یا استان تحلیل شده و نتایج آن در جلسات مدیریتی، تصمیم‌سازی و سیاست‌گذاری شبکه مورد استناد قرار می‌گیرد.", "level_fa": "عملكردي", "level_en": "Implemented", "explanation": "آیا روند تغییر شکاف شاخص‌ها تحلیل و در جلسات تصمیم‌سازی مورد استناد قرار می‌گیرد؟"}, {"code": "4.3.5", "text": "برای شکاف‌های شناسایی‌شده در شاخص‌های کلان سلامت، برنامه‌های مداخله‌ای هدفمند با اهداف مشخص، فعالیت‌های تعریف‌شده، شاخص‌های پایش و بودجه معین طراحی، اجرا و اثربخشی آن ارزیابی می‌شود.", "level_fa": "پيامدي", "level_en": "Outcome", "explanation": "برای شکاف‌های شناسایی‌شده، وجود برنامه مداخله‌ای هدفمند با بودجه و شاخص پایش مشخص را بررسی کنید."}, {"code": "4.3.6", "text": "واحدهای ارائه‌دهنده خدمت در مناطق روستایی و کم‌برخوردار (مراکز، پایگاه‌ها و خانه‌های بهداشت) فعال بوده و بسته خدمات حداقلی مصوب به‌طور مستمر در دسترس جمعیت هدف قرار دارد.", "level_fa": "زيرساختي", "level_en": "Foundational", "explanation": "آیا مراکز و خانه‌های بهداشت در مناطق روستایی و کم‌برخوردار فعال بوده و بسته خدمات حداقلی در دسترس است؟"}, {"code": "4.3.7", "text": "تخصیص منابع مالی، نیروی انسانی و برنامه‌های حمایتی شبکه، به‌صورت مستند و بر اساس سطح محرومیت، شکاف‌های سلامت و نیاز واقعی جمعیت انجام می‌شود.", "level_fa": "عملكردي", "level_en": "Implemented", "explanation": "آیا تخصیص منابع مالی و انسانی بر اساس سطح محرومیت و شکاف‌های واقعی سلامت انجام می‌شود؟"}, {"code": "4.3.8", "text": "برای گروه‌های آسیب‌پذیر اولویت‌دار از جمله حاشیه‌نشینان، مهاجران، عشایر، زنان باردار پرخطر و سایر گروه‌های پرریسک، مداخلات اختصاصی طراحی، تقویت یا بومی‌سازی می‌شود.", "level_fa": "عملكردي", "level_en": "Implemented", "explanation": "آیا برای گروه‌های آسیب‌پذیر اولویت‌دار (حاشیه‌نشین، مهاجر، عشایر) مداخله اختصاصی طراحی شده است؟"}, {"code": "4.3.9", "text": "برنامه‌های کلیدی شبکه از منظر تأثیر بر نابرابری‌های سلامت بررسی می‌شوند.", "level_fa": "پيامدي", "level_en": "Outcome", "explanation": "آیا برنامه‌های کلیدی شبکه از منظر اثر بر نابرابری‌های سلامت بررسی و ارزیابی می‌شوند؟"}, {"code": "4.3.10", "text": "بر اساس نتایج مداخلات شبکه، روند نابرابری‌های سلامت کاهش یافته است یا در صورت عدم بهبود، اقدامات اصلاحی مشخص، مستند و زمان‌بندی‌شده اجرا می‌شود.", "level_fa": "پيامدي", "level_en": "Outcome", "explanation": "آیا شواهدی از کاهش روند نابرابری‌های سلامت وجود دارد، یا اقدام اصلاحی زمان‌بندی‌شده اجرا شده است؟"}]}]}, {"num": "5", "title_fa": "مدیریت ایمنی و کیفیت خدمات", "title_en": "Quality & Patient Safety Management", "components": [{"code": "5.1", "title_fa": "نظام پايش و بهبود مستمر كيفيت", "title_en": "Continuous Quality Monitoring & Improvement System", "intro": "کسب اطمینان از استقرار و اجرای یک نظام یکپارچه، ساختاریافته و یادگیرنده برای پایش مستمر عملکرد، تحلیل داده‌های کیفیت و ایمنی، بازخورد مؤثر نتایج به سطوح اجرایی، و طراحی و اجرای اقدامات اصلاحی مبتنی بر شواهد، به‌منظور ارتقای کیفیت خدمات سلامت، بهبود ایمنی مراقبت، افزایش اثربخشی مداخلات و تحقق بهبود قابل اندازه‌گیری در عملکرد شبکه و واحدهای تابعه می‌باشد.", "standards": [{"code": "5.1.1", "text": "شبکه دارای نظام پایش عملکرد با شاخص‌های مشخص، تعریف‌شده و مستند در حوزه کیفیت و ایمنی است.", "level_fa": "زيرساختي", "level_en": "Foundational", "explanation": "وجود نظام پایش عملکرد با شاخص‌های مشخص و مستند در حوزه کیفیت و ایمنی را بررسی کنید."}, {"code": "5.1.2", "text": "نتایج تحلیلی پایش عملکرد به مراکز تابعه به‌صورت منظم بازخورد داده می‌شود.", "level_fa": "عملكردي", "level_en": "Implemented", "explanation": "آیا نتایج پایش عملکرد به‌طور منظم به مراکز تابعه بازخورد داده می‌شود؟"}, {"code": "5.1.3", "text": "اقدامات اصلاحی موثر بر اساس نتايج پايش در سطح شبكه انجام و مستند شده است.", "level_fa": "عملكردي", "level_en": "Implemented", "explanation": "آیا بر اساس نتایج پایش، اقدامات اصلاحی مؤثر در سطح شبکه انجام و مستند شده است؟"}, {"code": "5.1.4", "text": "کمیته کیفیت و ایمنی شبکه با ترکیب متوازن اعضای بالینی، مدیریتی و پشتیبانی تشکیل و حداقل فصلی با دستورکار مشخص برگزار می‌شود.", "level_fa": "زيرساختي", "level_en": "Foundational", "explanation": "تشکیل کمیته کیفیت و ایمنی با ترکیب متوازن اعضا و برگزاری حداقل فصلی آن را بررسی کنید."}, {"code": "5.1.5", "text": "مصوبات کمیته کیفیت و ایمنی مسئله‌محور، مبتنی بر شواهد و منجر به مداخلات اجرایی می‌شود.", "level_fa": "عملكردي", "level_en": "Implemented", "explanation": "آیا مصوبات کمیته کیفیت مسئله‌محور و مبتنی بر شواهد است و به مداخله واقعی منجر شده؟"}, {"code": "5.1.6", "text": "نتایج تحلیل رخدادها و اقدامات اصلاحی به‌صورت ساختاریافته به کارکنان بازخورد داده می‌شود.", "level_fa": "عملكردي", "level_en": "Implemented", "explanation": "آیا نتایج تحلیل رخدادها به‌صورت ساختاریافته به کارکنان بازخورد داده می‌شود؟"}, {"code": "5.1.7", "text": "نظام مدیریت کیفیت شبکه به مراکز، پایگاه‌ها و خانه‌های بهداشت تسری یافته و شواهدی از بهبود کیفیت یا ایمنی در سطح واحد ارائه خدمت وجود دارد.", "level_fa": "پيامدي", "level_en": "Outcome", "explanation": "آیا نظام مدیریت کیفیت به سطح مراکز و پایگاه‌ها تسری یافته و شواهدی از بهبود واقعی وجود دارد؟"}, {"code": "5.1.8", "text": "بهبود کیفیت مبتنی بر نتایج پایش عملکرد منجر به بهبود مستند و قابل رويت در شاخص‌های کیفیت، ایمنی یا اثربخشی خدمات در سطح شبکه یا واحدهای تابعه شده است.", "level_fa": "پيامدي", "level_en": "Outcome", "explanation": "آیا بهبود کیفیت منجر به تغییر مستند و قابل‌رویت در شاخص‌های کیفیت یا ایمنی خدمات شده است؟"}]}, {"code": "5.2", "title_fa": "ارتقاء فرهنگ ايمني بيمار", "title_en": "Patient Safety Culture Enhancement", "intro": "کسب اطمینان از استقرار و اجرای یک نظام یکپارچه و یادگیرنده برای ارتقای مستمر ایمنی بیمار، از طریق تقویت فرهنگ ایمنی، استقرار گزارش‌دهی بدون تنبیه، تحلیل نظام‌مند رخدادها و شبه‌رخدادها، یادگیری سازمانی و مشارکت فعال کارکنان در شناسایی خطرات و اجرای اقدامات پیشگیرانه، به‌منظور کاهش آسیب‌های قابل پیشگیری و بهبود پایدار ایمنی مراقبت در سطح شبکه و واحدهای تابعه می‌باشد.", "standards": [{"code": "5.2.1", "text": "نظام گزارش‌دهی بدون تنبیه برای رخدادها و خطاهای مرتبط با ایمنی بیمار مستقر و فعال است.", "level_fa": "عملكردي", "level_en": "Implemented", "explanation": "وجود نظام گزارش‌دهی بدون تنبیه برای خطاها و رخدادهای مرتبط با ایمنی بیمار را بررسی کنید."}, {"code": "5.2.2", "text": "رخدادهای منتخب ایمنی بیمار تحلیل ریشه‌ای شده و اقدامات اصلاحی یا برنامه‌های بهبود برای پیشگیری از تکرار تدوین و اجرا می‌شود.", "level_fa": "پيامدي", "level_en": "Outcome", "explanation": "آیا رخدادهای منتخب ایمنی بیمار تحلیل ریشه‌ای شده و اقدام پیشگیرانه از تکرار طراحی شده است؟"}, {"code": "5.2.3", "text": "آموزش‌های مرتبط با کیفیت و ایمنی بیمار برگزار شده و شواهدی از به‌کارگیری مفاهیم آموزشی در عمل وجود دارد.", "level_fa": "عملكردي", "level_en": "Implemented", "explanation": "برگزاری آموزش‌های کیفیت و ایمنی بیمار و شواهد به‌کارگیری آن در عمل را بررسی کنید."}, {"code": "5.2.4", "text": "شبکه شواهدی از ارتقای فرهنگ ایمنی، گزارش‌دهی بدون ترس از تنبیه و مشارکت فعال کارکنان در شناسایی خطرات و بهبود ایمنی ارائه می‌دهد.", "level_fa": "پيامدي", "level_en": "Outcome", "explanation": "آیا شواهدی از فرهنگ ایمنی، گزارش‌دهی بدون ترس از تنبیه و مشارکت کارکنان وجود دارد؟"}, {"code": "5.2.5", "text": "روند گزارش‌دهی رخدادها و شبه‌رخدادهای ایمنی بیمار به‌صورت دوره‌ای پایش و تحلیل شده و نتایج آن برای شناسایی حوزه‌های پرخطر و اولویت‌بندی اقدامات پیشگیرانه مورد استفاده قرار می‌گیرد.", "level_fa": "عملكردي", "level_en": "Implemented", "explanation": "آیا روند گزارش‌دهی رخدادهای ایمنی پایش و برای اولویت‌بندی اقدامات پیشگیرانه استفاده می‌شود؟"}, {"code": "5.2.6", "text": "شواهدی از ارتقای فرهنگ ایمنی بر اساس نتایج پیمایش، روند گزارش‌دهی رخدادها یا شاخص‌های منتخب ایمنی وجود دارد.", "level_fa": "پيامدي", "level_en": "Outcome", "explanation": "آیا شواهدی از بهبود فرهنگ ایمنی بر اساس پیمایش یا شاخص‌های منتخب ایمنی موجود است؟"}]}]}, {"num": "6", "title_fa": "پاسخگویی اجتماعی", "title_en": "Patient Rights & Social Accountability", "components": [{"code": "6.1", "title_fa": "اخلاق حرفه‌ای، حقوق بیمار", "title_en": "Professional Ethics & Patient Rights", "intro": "کسب اطمینان از استقرار، اجرای مؤثر و پایش مستمر نظام اخلاق حرفه‌ای و رعایت حقوق مراجعان و بیماران در کلیه واحدهای شبکه، به‌گونه‌ای که ارائه خدمات سلامت همواره مبتنی بر کرامت انسانی، عدالت، حریم شخصی، محرمانگی اطلاعات و رضایت آگاهانه بوده، کارکنان از مسئولیت‌های حرفه‌ای خود آگاهی داشته و سازوکارهای شفاف رسیدگی به شکایات، مسائل اخلاقی و تعارض منافع به‌صورت نظام‌مند اجرا شده و نتایج آن در جلسات مدیریتی منجر به تصمیم‌گیری، اصلاح فرایندها و کاهش قابل اندازه‌گیری موارد نقض حقوق بیمار و ارتقای رضایتمندی مراجعان می‌باشد.", "standards": [{"code": "6.1.1", "text": "منشور حقوق بیمار به‌صورت خوانا، قابل دسترس و در معرض دید مراجعین در واحدهای ارائه‌دهنده خدمت شبکه نصب شده است.", "level_fa": "زيرساختي", "level_en": "Foundational", "explanation": "نصب منشور حقوق بیمار به‌صورت خوانا و در معرض دید مراجعین در واحدهای ارائه خدمت را بررسی کنید."}, {"code": "6.1.10", "text": "اقدامات اصلاحی مبتنی بر شکایات، مسائل اخلاقی یا نقض حقوق بیمار منجر به کاهش تکرار موارد مشابه، بهبود رضایتمندی مراجعان یا ارتقای رعایت حقوق بیمار در حداقل یکی از واحدهای شبکه شده است.", "level_fa": "عملكردي", "level_en": "Implemented", "explanation": "آیا اقدام اصلاحی بر مبنای شکایات یا نقض حقوق بیمار به کاهش تکرار موارد مشابه منجر شده است؟"}, {"code": "6.1.2", "text": "کارکنان شبکه از وظایف و مسئولیت‌های خود در راستای تحقق منشور حقوق بیمار آگاهی داشته و آموزش‌های مرتبط دریافت کرده‌اند.", "level_fa": "زيرساختي", "level_en": "Foundational", "explanation": "آیا کارکنان از مسئولیت‌های خود در راستای تحقق منشور حقوق بیمار آموزش دیده‌اند؟"}, {"code": "6.1.3", "text": "حقوق بیماران و مراجعان در تمامی مراحل ارائه خدمات سلامت به‌طور مستمر رعایت شده و به آنان یادآوری می‌شود.", "level_fa": "عملكردي", "level_en": "Implemented", "explanation": "آیا رعایت حقوق بیماران در تمام مراحل ارائه خدمت مستمر است و به آنان یادآوری می‌شود؟"}, {"code": "6.1.4", "text": "خدمات سلامت با رعایت کرامت انسانی، حریم شخصی، محرمانگی اطلاعات و رضایت آگاهانه به بیماران و مراجعین ارائه می‌شود.", "level_fa": "عملكردي", "level_en": "Implemented", "explanation": "رعایت کرامت انسانی، حریم شخصی، محرمانگی و رضایت آگاهانه در ارائه خدمات را بررسی کنید."}, {"code": "6.1.5", "text": "دسترسی به اطلاعات سلامت مراجعین در سامانه‌های الکترونیک و پرونده‌های کاغذی محدود به افراد مجاز بوده و سازوکارهای کنترلی برای حفظ محرمانگی وجود دارد.", "level_fa": "عملكردي", "level_en": "Implemented", "explanation": "محدود بودن دسترسی به اطلاعات سلامت مراجعین (الکترونیک و کاغذی) به افراد مجاز را بررسی کنید."}, {"code": "6.1.6", "text": "فرایند و نحوه ثبت، پیگیری و رسیدگی به شکایات، انتقادات و پیشنهادات بیماران به‌صورت شفاف و در معرض دید مراجعین قرار دارد.", "level_fa": "زيرساختي", "level_en": "Foundational", "explanation": "وضوح و در دسترس بودن فرآیند ثبت و رسیدگی به شکایات و پیشنهادات بیماران را بررسی کنید."}, {"code": "6.1.7", "text": "شکایات وارده (کتبی و شفاهی) به‌صورت نظام‌مند بررسی شده، بازخورد مناسب به شاکی ارائه می‌شود و در صورت لزوم، اقدامات اصلاحی یا جبران خسارت انجام می‌گیرد.", "level_fa": "عملكردي", "level_en": "Implemented", "explanation": "آیا شکایات به‌صورت نظام‌مند رسیدگی، بازخورد داده و در صورت لزوم جبران خسارت انجام می‌شود؟"}, {"code": "6.1.8", "text": "موارد مهم اخلاقی، شکایات شاخص و مسائل مرتبط با حقوق بیمار در جلسات مدیریتی شبکه مطرح شده و منجر به تصمیم‌گیری، اصلاح فرایند یا اقدام اصلاحی مشخص می‌شود.", "level_fa": "عملكردي", "level_en": "Implemented", "explanation": "آیا موارد مهم اخلاقی و شکایات شاخص در جلسات مدیریتی مطرح و به تصمیم یا اصلاح منجر می‌شوند؟"}, {"code": "6.1.9", "text": "شبکه سازوکار مشخص و مستندی برای شناسایی، گزارش و مدیریت تعارضات اخلاقی و تعارض منافع در ارائه خدمات سلامت (از جمله روابط حرفه‌ای، ارجاع، هدایا یا منافع ثانویه) ایجاد و اجرا کرده است.", "level_fa": "عملكردي", "level_en": "Implemented", "explanation": "وجود سازوکار مشخص برای شناسایی و مدیریت تعارض منافع و تعارضات اخلاقی را بررسی کنید."}]}, {"code": "6.2", "title_fa": "هم‌تولیدی خدمات سلامت", "title_en": "Co‑Production of Health Services", "intro": "کسب اطمینان از استقرار و اجرای سازوکارهای رسمی، فعال و مستند برای تعامل دو‌جانبه با جامعه محلی و ذی‌نفعان کلیدی، دریافت و تحلیل نظام‌مند بازخوردهای مردمی و بهره‌گیری مؤثر از نتایج آن‌ها در تصمیم‌گیری‌های مدیریتی شبکه، به‌گونه‌ای که این مشارکت منجر به طراحی یا اصلاح خدمات، مداخلات یا فرایندهای ارائه خدمت، اجرای اقدامات بهبود، پایش اثربخشی سازوکارهای مشارکت و ایجاد بهبود قابل اندازه‌گیری در دسترسی، کیفیت یا رضایتمندی گیرندگان خدمت می‌باشد.", "standards": [{"code": "6.2.1", "text": "شبکه سازوکار مشخص، فعال و مستندی برای تعامل دو‌جانبه با جامعه محلی و ذی‌نفعان (شوراها، معتمدین، سازمان‌های مردم‌نهاد و …) ایجاد کرده است.", "level_fa": "زيرساختي", "level_en": "Foundational", "explanation": "وجود سازوکار فعال و مستند تعامل دوجانبه با جامعه محلی و ذی‌نفعان را بررسی کنید."}, {"code": "6.2.2", "text": "شبکه دارای سازوکار رسمی دریافت بازخورد مردم، شوراهای محلی یا ذی‌نفعان کلیدی است.", "level_fa": "زيرساختي", "level_en": "Foundational", "explanation": "وجود سازوکار رسمی دریافت بازخورد مردم و شوراهای محلی را بررسی کنید."}, {"code": "6.2.3", "text": "نتایج تحلیل بازخوردهای مردمی و ذی‌نفعان به‌صورت مستند به مدیران مرتبط ارائه و در جلسات مدیریتی شبکه مورد بحث قرار می‌گیرد.", "level_fa": "عملكردي", "level_en": "Implemented", "explanation": "آیا نتایج بازخوردهای مردمی به مدیران ارائه و در جلسات مدیریتی بحث می‌شود؟"}, {"code": "6.2.4", "text": "بر اساس بازخوردهای دریافت‌شده، اقدام اصلاحی، برنامه بهبود یا تغییر در نحوه ارائه خدمات طراحی و اجرا شده و نتایج آن پایش می‌شود.", "level_fa": "پيامدي", "level_en": "Outcome", "explanation": "آیا بر اساس بازخوردهای دریافتی، اقدام اصلاحی یا تغییر در نحوه ارائه خدمت اجرا شده است؟"}, {"code": "6.2.5", "text": "شبکه به‌صورت دوره‌ای اثربخشی سازوکارهای پاسخگویی اجتماعی و مشارکت مردمی (از جمله جلسات، شوراها یا کانال‌های بازخورد) را پایش و نتایج آن را در اصلاح روش‌های تعامل با جامعه به‌کار می‌گیرد.", "level_fa": "پيامدي", "level_en": "Outcome", "explanation": "آیا اثربخشی سازوکارهای مشارکت مردمی به‌صورت دوره‌ای پایش و در اصلاح روش تعامل استفاده می‌شود؟"}, {"code": "6.2.6", "text": "مشارکت جامعه محلی یا ذی‌نفعان منجر به طراحی یا اصلاح حداقل یک خدمت، مداخله یا فرایند ارائه خدمت و بهبود قابل اندازه‌گیری در دسترسی، رضایتمندی یا کیفیت خدمات شده است.", "level_fa": "عملكردي", "level_en": "Implemented", "explanation": "آیا مشارکت جامعه به طراحی یا اصلاح واقعی حداقل یک خدمت و بهبود قابل اندازه‌گیری منجر شده است؟"}, {"code": "6.2.7", "text": "شبکه به‌صورت دوره‌ای اثربخشی سازوکارهای پاسخگویی اجتماعی و مشارکت مردمی (از جمله جلسات، شوراها، نظرسنجی‌ها و کانال‌های ارتباطی) را پایش و تحلیل کرده و نتایج آن را در بهبود روش‌های تعامل با جامعه به‌کار می‌گیرد.", "level_fa": "عملكردي", "level_en": "Implemented", "explanation": "آیا اثربخشی سازوکارهای مشارکت مردمی تحلیل و برای بهبود روش تعامل با جامعه استفاده می‌شود؟"}]}, {"code": "6.3", "title_fa": "پاسخگويي به انتظارات گيرندگان خدمت", "title_en": "Patient Rights & Social Accountability", "intro": "ایجاد و اجرای سازوکارهای شفاف، پاسخگو و مشارکت‌محور برای دریافت، رسیدگی، تحلیل و بهره‌برداری از نظرات، انتظارات و بازخوردهای گیرندگان خدمت، اطلاع‌رسانی منظم و قابل فهم از عملکرد شبکه به جامعه، سنجش دوره‌ای و مستند رضایتمندی مراجعان و استفاده اثربخش از نتایج آن در برنامه‌ریزی، اولویت‌بندی و اجرای اقدامات اصلاحی، به‌منظور افزایش اعتماد عمومی و ارتقای مستمر کیفیت خدمات سلامت می‌باشد.", "standards": [{"code": "6.3.1", "text": "پیشنهادات، نظرات و انتظارات مردم محلی به‌صورت مستند در برنامه‌ریزی، اولویت‌بندی و بهبود خدمات شبکه مورد توجه قرار می‌گیرد.", "level_fa": "عملكردي", "level_en": "Implemented", "explanation": "آیا نظرات و انتظارات مردم محلی مستنداً در برنامه‌ریزی و بهبود خدمات شبکه لحاظ می‌شود؟"}, {"code": "6.3.2", "text": "گزارش‌های ادواری (حداقل هر ۶ ماه یک‌بار) از عملکرد شبکه به زبان ساده و قابل فهم تهیه و از طریق رسانه‌ها یا کانال‌های ارتباطی مشخص در اختیار جامعه قرار می‌گیرد.", "level_fa": "عملكردي", "level_en": "Implemented", "explanation": "آیا گزارش ادواری (هر ۶ ماه) از عملکرد شبکه به زبان ساده در اختیار جامعه قرار می‌گیرد؟"}, {"code": "6.3.3", "text": "رضایتمندی گیرندگان خدمت با استفاده از پرسشنامه‌های روا و پایا به‌صورت منظم (حداقل فصلی) سنجش، تحلیل و مستندسازی می‌شود.", "level_fa": "عملكردي", "level_en": "Implemented", "explanation": "آیا رضایتمندی گیرندگان خدمت با پرسشنامه روا و پایا به‌صورت حداقل فصلی سنجیده می‌شود؟"}, {"code": "6.3.4", "text": "بر اساس نتایج ارزیابی رضایتمندی و بازخوردهای مردمی، اقدامات اصلاحی یا برنامه‌های بهبود مؤثر طراحی، اجرا و پایش می‌شود.", "level_fa": "پيامدي", "level_en": "Outcome", "explanation": "آیا بر اساس نتایج رضایت‌سنجی، اقدام اصلاحی یا برنامه بهبود مؤثر طراحی و اجرا شده است؟"}]}]}, {"num": "7", "title_fa": "دسترسی به خدمات مراقبت‌های بهداشتی اولیه", "title_en": "Access to Primary Health Care (PHC) Services", "components": [{"code": "7.1", "title_fa": "ارائه خدمات سلامت اولیه بر اساس راهنماهای بالینی ملی و شواهد علمی", "title_en": "Delivery of Primary Health Care Services Based on National Clinical Guidelines & Evidence‑Based Practice (EBP)", "intro": "دسترسی عادلانه و ارائه فعال، جامع، یکپارچه، مستمر و مبتنی بر شواهد خدمات مصوب سلامت اولیه، متناسب با نیاز جمعیت، با رعایت راهنماهای بالینی ملی، اجرای مؤثر نظام ارجاع و تداوم مراقبت، پایش مستمر کیفیت، ایمنی و پوشش خدمات، مدیریت مخاطرات و خطاها، پیگیری بیماران مزمن و گروه‌های پرخطر، بازگرداندن افراد خارج‌شده از چرخه مراقبت و استفاده از بازخورد مراجعین در بهبود ارائه خدمات می‌باشد.", "standards": [{"code": "7.1.1", "text": "خدمات تعریف‌شده در بسته مصوب خدمات سلامت اولیه، متناسب با سطح ارائه خدمت (خانه بهداشت، پایگاه، مرکز جامع سلامت و شبکه)، به‌صورت فعال، مستمر و قابل دسترس ارائه می‌شود.", "level_fa": "عملكردي", "level_en": "Implemented", "explanation": "آیا خدمات بسته مصوب سلامت اولیه متناسب با سطح ارائه به‌صورت مستمر در دسترس است؟"}, {"code": "7.1.2", "text": "شواهد معتبر از پوشش واقعی خدمات منتخب در جمعیت هدف وجود دارد و به‌صورت دوره‌ای پایش و مستندسازی می‌شود.", "level_fa": "عملكردي", "level_en": "Implemented", "explanation": "وجود شواهد معتبر و پایش دوره‌ای از پوشش واقعی خدمات منتخب در جمعیت هدف را بررسی کنید."}, {"code": "7.1.3", "text": "خدمات سلامت اولیه به‌صورت ادغام‌یافته، هماهنگ و بدون موازی‌کاری در سطح ارائه خدمت اجرا می‌شود.", "level_fa": "عملكردي", "level_en": "Implemented", "explanation": "آیا خدمات سلامت اولیه ادغام‌یافته و بدون موازی‌کاری در سطح ارائه خدمت اجرا می‌شود؟"}, {"code": "7.1.4", "text": "موارد ارجاع‌شده به سطوح تخصصی و فوق تخصصی دارای ثبت، پیگیری فعال و دریافت بازخورد مستند بوده و نتایج آن در تداوم مراقبت لحاظ می‌شود.", "level_fa": "عملكردي", "level_en": "Implemented", "explanation": "آیا موارد ارجاع‌شده به سطوح تخصصی دارای ثبت، پیگیری فعال و بازخورد مستند هستند؟"}, {"code": "7.1.5", "text": "برای بیماران مبتلا به بیماری‌های مزمن شایع (مانند فشار خون، دیابت و …)، برنامه منظم پیگیری، مراقبت مستمر و مدیریت طولی بیمار مطابق دستورالعمل‌های ملی اجرا می‌شود.", "level_fa": "عملكردي", "level_en": "Implemented", "explanation": "برای بیماران مزمن شایع، وجود برنامه پیگیری منظم و مدیریت طولی مطابق دستورالعمل ملی را بررسی کنید."}, {"code": "7.1.6", "text": "برای گروه‌های خاص و پرخطر (مانند مادران باردار پرخطر، سالمندان، کودکان پرخطر و …)، برنامه‌های مراقبتی اختصاصی و منظم اجرا می‌شود.", "level_fa": "عملكردي", "level_en": "Implemented", "explanation": "برای گروه‌های خاص و پرخطر، وجود برنامه‌های مراقبتی اختصاصی و منظم را بررسی کنید."}, {"code": "7.1.7", "text": "خدمات سلامت اولیه مطابق راهنماهای بالینی ملی، پروتکل‌های مصوب و اصول مبتنی بر شواهد علمی ارائه می‌شود.", "level_fa": "عملكردي", "level_en": "Implemented", "explanation": "آیا خدمات سلامت اولیه مطابق راهنماهای بالینی ملی و اصول مبتنی بر شواهد علمی ارائه می‌شود؟"}, {"code": "7.1.8", "text": "در فرایند ارائه خدمات سلامت اولیه، موارد خطا، عدم انطباق و مخاطرات ایمنی شناسایی، ثبت، تحلیل شده و منجر به اقدامات اصلاحی مؤثر می‌شود.", "level_fa": "عملكردي", "level_en": "Implemented", "explanation": "آیا موارد خطا و ناایمنی در ارائه خدمات شناسایی، ثبت، تحلیل و به اقدام اصلاحی منجر می‌شوند؟"}, {"code": "7.1.9", "text": "شبکه به‌صورت مستمر کیفیت، یکپارچگی و پوشش واقعی خدمات اولویت‌دار (مانند مراقبت بارداری، فشار خون، دیابت، واکسیناسیون) را در جمعیت هدف پایش و تحلیل می‌کند.", "level_fa": "عملكردي", "level_en": "Implemented", "explanation": "آیا کیفیت و پوشش واقعی خدمات اولویت‌دار (بارداری، فشار خون، دیابت، واکسیناسیون) پایش می‌شود؟"}, {"code": "7.1.10", "text": "سازوکار مشخص، فعال و مستندی برای شناسایی، پیگیری و بازگرداندن افراد نیازمند مراقبت مستمر که از برنامه‌های پیگیری خارج شده‌اند، وجود دارد.", "level_fa": "عملكردي", "level_en": "Implemented", "explanation": "وجود سازوکار مشخص برای شناسایی و بازگرداندن افراد خارج‌شده از برنامه‌های پیگیری را بررسی کنید."}, {"code": "7.1.11", "text": "بازخورد مراجعین در خصوص دسترسی، تداوم و یکپارچگی خدمات سلامت اولیه دریافت، تحلیل شده و به‌صورت مستند در بهبود ارائه خدمات مورد استفاده قرار می‌گیرد.", "level_fa": "عملكردي", "level_en": "Implemented", "explanation": "آیا بازخورد مراجعین درباره دسترسی و تداوم خدمات دریافت و در بهبود خدمات استفاده می‌شود؟"}, {"code": "7.1.12", "text": "شبکه شاخص‌هایی از تداوم مراقبت مانند مراجعات منظم، پیگیری و حفظ بیماران در مراقبت را پایش می‌کند.", "level_fa": "عملكردي", "level_en": "Implemented", "explanation": "پایش شاخص‌های تداوم مراقبت مانند مراجعات منظم و حفظ بیماران در چرخه مراقبت را بررسی کنید."}]}]}, {"num": "8", "title_fa": "ارائه خدمات مراقبت‌های بهداشتی اولیه", "title_en": "PHC Service Delivery", "components": [{"code": "8.1", "title_fa": "مراقبت‌های ادغام‌یافته و خدمات مبتنی بر جامعه", "title_en": "Integrated Care & Community‑Based Services", "intro": "ارائه خدمات بهداشتی و مراقبتی هماهنگ، مستمر و فردمحور به گروه‌های آسیب‌پذیر و ویژه در محیط زندگی آنان، از طریق شناسایی نظام‌مند، ادغام خدمات سلامت، اجتماعی و حمایتی، تقویت رویکرد جامعه‌محور و نقش هماهنگ‌کننده مراکز خدمات جامع سلامت، به‌منظور بهبود دسترسی و تداوم مراقبت انجام می‌شود.", "standards": [{"code": "8.1.1", "text": "گروه‌های جمعیتی آسیب‌پذیر و ویژه در حیطه تحت پوشش، بر اساس معیارهای مصوب، به‌روز، مستند و قابل راستی‌آزمایی شناسایی و در سامانه‌ها و فهرست‌های مربوط ثبت می‌شوند.", "level_fa": "زيرساختي", "level_en": "Foundational", "explanation": "شناسایی و ثبت مستند گروه‌های جمعیتی آسیب‌پذیر بر اساس معیارهای مصوب و قابل راستی‌آزمایی را بررسی کنید."}, {"code": "8.1.2", "text": "اطلاعات و پروفایل سلامت گروه‌های آسیب‌پذیر و ویژه به‌عنوان مبنای برنامه‌ریزی، اولویت‌بندی مداخلات و ارائه مراقبت‌های ادغام‌یافته در سطح شبکه مورد استفاده قرار می‌گیرد.", "level_fa": "عملكردي", "level_en": "Implemented", "explanation": "آیا پروفایل سلامت گروه‌های آسیب‌پذیر مبنای برنامه‌ریزی و اولویت‌بندی مداخلات قرار می‌گیرد؟"}, {"code": "8.1.3", "text": "برای گروه‌های آسیب‌پذیر اولویت‌دار، برنامه مراقبتی مشخص و مستمر شامل غربالگری، ویزیت‌های دوره‌ای، ارجاع، خدمات حمایتی و پیگیری طراحی، اجرا و مستند می‌شود.", "level_fa": "عملكردي", "level_en": "Implemented", "explanation": "برای گروه‌های آسیب‌پذیر اولویت‌دار، وجود برنامه مراقبتی مشخص شامل غربالگری و پیگیری را بررسی کنید."}, {"code": "8.1.4", "text": "خدمات بهداشتی ضروری برای گروه‌های با دسترسی محدود، به‌صورت برنامه‌ریزی‌شده، منظم و پیوسته، در محل زندگی یا تجمع آنان ارائه شده و به پرونده الکترونیک سلامت افراد متصل و ثبت می‌شود.", "level_fa": "عملكردي", "level_en": "Implemented", "explanation": "آیا خدمات ضروری برای گروه‌های با دسترسی محدود در محل زندگی آنان ارائه و ثبت می‌شود؟"}, {"code": "8.1.5", "text": "همکاری فعال، مستمر و مستند با سازمان‌ها و نهادهای مرتبط (مانند بهزیستی، هلال‌احمر، اداره کار، شوراها و سازمان‌های مردم‌نهاد محلی) به‌منظور ارائه خدمات تلفیقی به گروه‌های ویژه برقرار است.", "level_fa": "عملكردي", "level_en": "Implemented", "explanation": "وجود همکاری مستمر و مستند با نهادهای مرتبط برای خدمات تلفیقی را بررسی کنید."}, {"code": "8.1.6", "text": "نمونه‌های مستند از ارجاع، دریافت خدمت، پیگیری و بهبود وضعیت افراد تحت پوشش در نتیجه تعامل بین‌بخشی با سازمان‌های مرتبط وجود دارد.", "level_fa": "پيامدي", "level_en": "Outcome", "explanation": "وجود نمونه‌های مستند از ارجاع و بهبود وضعیت افراد در نتیجه تعامل بین‌بخشی را بررسی کنید."}, {"code": "8.1.7", "text": "افراد تحت پوشش گروه‌های آسیب‌پذیر دارای مسیر مراقبتی مشخص بوده و قطع مراقبت شناسایی، تحلیل و با اقدامات اصلاحی مناسب مدیریت می‌شود.", "level_fa": "عملكردي", "level_en": "Implemented", "explanation": "آیا افراد آسیب‌پذیر مسیر مراقبتی مشخص دارند و قطع مراقبت آنان شناسایی و مدیریت می‌شود؟"}, {"code": "8.1.8", "text": "شبکه شواهد قابل قبول از بهبود دسترسی به خدمات، کاهش نیازهای برآورده‌نشده یا بهبود عملکرد و وضعیت سلامت در حداقل یکی از گروه‌های آسیب‌پذیر ارائه می‌دهد.", "level_fa": "پيامدي", "level_en": "Outcome", "explanation": "آیا شواهدی از بهبود واقعی دسترسی یا وضعیت سلامت در حداقل یکی از گروه‌های آسیب‌پذیر وجود دارد؟"}, {"code": "8.1.9", "text": "نقش و مسئولیت مراکز خدمات جامع سلامت و تیم سلامت در هماهنگی، پیگیری و ادغام خدمات برای گروه‌های ویژه مشخص، مستند و قابل ارزیابی است.", "level_fa": "عملكردي", "level_en": "Implemented", "explanation": "آیا نقش مراکز خدمات جامع سلامت در هماهنگی خدمات برای گروه‌های ویژه مشخص و قابل ارزیابی است؟"}]}, {"code": "8.2", "title_fa": "ارائه خدمات سلامت مادر، کودک و نوجوان", "title_en": "Maternal, Child & Adolescent Health Services", "intro": "ارتقای سلامت و کاهش مرگ‌ومیر و ناتوانی‌های قابل پیشگیری در مادران، کودکان و نوجوانان از طریق تضمین دسترسی عادلانه و ارائه جامع، یکپارچه، مستمر و مبتنی بر شواهد خدمات سلامت در چرخه زندگی، اجرای مراقبت‌ها مطابق راهنماهای ملی، شناسایی و پیگیری موارد پرخطر، استقرار نظام ارجاع با تداوم مراقبت، ارائه آموزش‌های ضروری و پایش پیامدهای سلامت با استفاده از نتایج آن در بهبود کیفیت، ایمنی و عدالت خدمات می‌باشد.", "standards": [{"code": "8.2.1", "text": "پوشش مراقبت‌های پیش از بارداری مطابق با پروتکل‌های ملی مصوب در جمعیت هدف محقق شده و به‌صورت مستند پایش می‌شود.", "level_fa": "عملكردي", "level_en": "Implemented", "explanation": "پوشش مراقبت‌های پیش از بارداری مطابق پروتکل ملی و پایش مستند آن را بررسی کنید."}, {"code": "8.2.2", "text": "پوشش مراقبت‌های حین بارداری (حداقل ۴ ویزیت استاندارد) مطابق با پروتکل‌های ملی در جمعیت هدف محقق شده است.", "level_fa": "عملكردي", "level_en": "Implemented", "explanation": "پوشش مراقبت‌های حین بارداری (حداقل ۴ ویزیت استاندارد) مطابق پروتکل ملی را بررسی کنید."}, {"code": "8.2.3", "text": "پوشش مراقبت‌های پس از زایمان و مراقبت‌های رشد و تکامل کودک تا ۶ سالگی مطابق دستورالعمل‌های ملی در جمعیت هدف تحقق یافته است.", "level_fa": "عملكردي", "level_en": "Implemented", "explanation": "پوشش مراقبت‌های پس از زایمان و رشد کودک تا ۶ سالگی مطابق دستورالعمل ملی را بررسی کنید."}, {"code": "8.2.4", "text": "پوشش واکسیناسیون به‌موقع کودکان زیر یک سال و سایر واکسن‌های برنامه‌ای در گروه‌های هدف (از جمله نوجوانان)، کمتر از استاندارد ملی تعیین‌شده (معمولاً ≥۹۵٪) نیست.", "level_fa": "عملكردي", "level_en": "Implemented", "explanation": "پوشش واکسیناسیون به‌موقع کودکان زیر یک سال و سایر گروه‌های هدف (معمولاً حداقل ۹۵٪) را بررسی کنید."}, {"code": "8.2.5", "text": "موارد تأخیر در واکسیناسیون یا عدم دریافت واکسن شناسایی، ثبت، تحلیل علل و به‌صورت فعال پیگیری می‌شوند.", "level_fa": "عملكردي", "level_en": "Implemented", "explanation": "آیا موارد تأخیر یا عدم دریافت واکسن شناسایی، تحلیل علت و فعالانه پیگیری می‌شوند؟"}, {"code": "8.2.6", "text": "غربالگری‌های دوره‌ای مادران، نوزادان، کودکان و نوجوانان مطابق برنامه‌ها و دستورالعمل‌های ابلاغی وزارت بهداشت انجام می‌شود.", "level_fa": "عملكردي", "level_en": "Implemented", "explanation": "اجرای غربالگری‌های دوره‌ای مادران، نوزادان، کودکان و نوجوانان مطابق دستورالعمل را بررسی کنید."}, {"code": "8.2.7", "text": "موارد غیرطبیعی شناسایی‌شده در غربالگری‌ها ثبت، ارجاع، پیگیری و نتیجه مداخلات درمانی یا حمایتی به‌صورت مستند ثبت می‌شود.", "level_fa": "عملكردي", "level_en": "Implemented", "explanation": "آیا موارد غیرطبیعی شناسایی‌شده در غربالگری ثبت، ارجاع و پیگیری مستند می‌شود؟"}, {"code": "8.2.8", "text": "مشاوره‌ها و آموزش‌های ضروری (تغذیه‌ای، روانی، مراقبت از کودک، سلامت مادر) به‌صورت منظم، هدفمند و متناسب با نیاز به مادران و مراقبان ارائه می‌شود.", "level_fa": "عملكردي", "level_en": "Implemented", "explanation": "ارائه منظم مشاوره و آموزش‌های ضروری به مادران و مراقبان را بررسی کنید."}, {"code": "8.2.9", "text": "شبکه دارای سازوکار مشخص، فعال و مستند برای شناسایی، ثبت، ارجاع و پیگیری مستمر مادران باردار پرخطر است.", "level_fa": "عملكردي", "level_en": "Implemented", "explanation": "وجود سازوکار مشخص برای شناسایی، ثبت و پیگیری مستمر مادران باردار پرخطر را بررسی کنید."}, {"code": "8.2.10", "text": "شبکه دارای نظام شناسایی، ثبت، ارجاع و پیگیری فعال کودکان نیازمند مراقبت ویژه (مانند تأخیر رشد، بیماری‌های مزمن، سوءتغذیه) است.", "level_fa": "عملكردي", "level_en": "Implemented", "explanation": "وجود نظام شناسایی و پیگیری فعال کودکان نیازمند مراقبت ویژه را بررسی کنید."}, {"code": "8.2.11", "text": "ارجاع موارد نیازمند خدمات تخصصی (مادران، نوزادان، کودکان و نوجوانان) دارای بازخورد مستند از سطح تخصصی و تداوم مراقبت پس از بازگشت به سطح اول است.", "level_fa": "عملكردي", "level_en": "Implemented", "explanation": "آیا ارجاع موارد تخصصی (مادران، کودکان) بازخورد مستند و تداوم مراقبت پس از بازگشت دارد؟"}, {"code": "8.2.12", "text": "شبکه پیامدهای منتخب سلامت (مانند کم‌وزنی هنگام تولد، زایمان پرخطر، تأخیر رشد، ترک یا تأخیر واکسیناسیون) را پایش کرده و از نتایج آن در تصمیم‌گیری مدیریتی و اقدامات اصلاحی استفاده می‌کند.", "level_fa": "پيامدي", "level_en": "Outcome", "explanation": "پایش پیامدهای منتخب سلامت (کم‌وزنی تولد، زایمان پرخطر، تأخیر واکسیناسیون) را بررسی کنید."}, {"code": "8.2.13", "text": "برای نوجوانان، خدمات سلامت روان، بلوغ، رفتارهای پرخطر، پیشگیری از آسیب‌های اجتماعی و آموزش مهارت‌های زندگی به‌صورت هدفمند، محرمانه و متناسب با سن ارائه می‌شود.", "level_fa": "عملكردي", "level_en": "Implemented", "explanation": "ارائه خدمات سلامت روان و پیشگیری از آسیب اجتماعی متناسب با سن و به‌صورت محرمانه برای نوجوانان را بررسی کنید."}]}, {"code": "8.3", "title_fa": "آموزش و ارتقای سلامت جامعه", "title_en": "Health Education & Community Health Promotion", "intro": "افزایش سواد سلامت و توانمندی افراد و جامعه از طریق اجرای برنامه‌های آموزش و ارتقای سلامت مبتنی بر نیازسنجی، داده‌های اپیدمیولوژیک و اولویت‌های سلامت، متناسب با ویژگی‌های گروه‌های هدف و با مشارکت فعال جامعه، به‌گونه‌ای که اثربخشی مداخلات ارزیابی شده، با خدمات جاری شبکه یکپارچه بوده و منجر به بهبود پیامدهای سلامت و کاهش نابرابری‌ها شود.", "standards": [{"code": "8.3.1", "text": "برنامه‌های آموزش و ارتقای سلامت بر اساس تحلیل وضعیت سلامت، داده‌های اپیدمیولوژیک، مسائل اولویت‌دار شبکه و نیازسنجی مشارکتی جامعه هدف طراحی، مستندسازی و به‌روزرسانی می‌شود.", "level_fa": "زيرساختي", "level_en": "Foundational", "explanation": "طراحی برنامه‌های آموزش سلامت بر اساس تحلیل وضعیت سلامت و نیازسنجی مشارکتی جامعه را بررسی کنید."}, {"code": "8.3.2", "text": "برنامه‌های آموزش و ارتقای سلامت متناسب با ویژگی‌های فرهنگی، سنی و اجتماعی گروه‌های هدف، با محتوای استاندارد و روش‌های متنوع (فردی، گروهی، محیط‌محور و رسانه‌ای) اجرا می‌شود.", "level_fa": "عملكردي", "level_en": "Implemented", "explanation": "تناسب برنامه‌های آموزشی با ویژگی‌های فرهنگی و سنی گروه هدف و تنوع روش اجرا را بررسی کنید."}, {"code": "8.3.3", "text": "برنامه‌های آموزش و ارتقای سلامت متناسب با گروه‌های هدف اولویت‌دار، با محتوای استاندارد و روش‌های متنوع (فردی، گروهی، رسانه‌ای) اجرا می‌شود.", "level_fa": "عملكردي", "level_en": "Implemented", "explanation": "اجرای برنامه‌های آموزشی متناسب با گروه‌های هدف اولویت‌دار با روش‌های متنوع را بررسی کنید."}, {"code": "8.3.4", "text": "سازوکار مشخص، فعال و مستندی برای مشارکت داوطلبان سلامت (سلامتیاران، سفیران سلامت)، سازمان‌های مردم‌نهاد و نهادهای محلی در طراحی، اجرا و پایش برنامه‌های ارتقای سلامت وجود دارد.", "level_fa": "زيرساختي", "level_en": "Foundational", "explanation": "وجود سازوکار مشارکت داوطلبان سلامت و سازمان‌های مردم‌نهاد در برنامه‌های ارتقای سلامت را بررسی کنید."}, {"code": "8.3.5", "text": "اثربخشی برنامه‌های ارتقای سلامت از نظر دانش، نگرش، رفتار یا استفاده از خدمات ارزیابی شده و نتایج آن در اصلاح محتوا، روش اجرا یا گروه هدف مورد استفاده قرار می‌گیرد.", "level_fa": "پيامدي", "level_en": "Outcome", "explanation": "آیا اثربخشی برنامه‌های ارتقای سلامت ارزیابی و نتایج آن در اصلاح محتوا استفاده می‌شود؟"}, {"code": "8.3.6", "text": "پیام‌ها و برنامه‌های ارتقای سلامت با خدمات جاری شبکه (مراقبت مادر و کودک، بیماری‌های غیرواگیر، سلامت روان، تغذیه، سالمندی) یکپارچه بوده و منجر به افزایش استفاده مؤثر از خدمات سلامت اولیه می‌شود.", "level_fa": "عملكردي", "level_en": "Implemented", "explanation": "آیا پیام‌های ارتقای سلامت با خدمات جاری شبکه یکپارچه بوده و به افزایش استفاده منجر شده است؟"}]}, {"code": "8.4", "title_fa": "پیشگیری و کنترل بیماری‌های غیرواگیر", "title_en": "Prevention & Control of Non‑Communicable Diseases (NCDs)", "intro": "کاهش بروز و پیامدهای بیماری‌های غیرواگیر از طریق آموزش و اصلاح سبک زندگی، غربالگری فعال، شناسایی و ثبت بیماران، مراقبت مستمر و پیگیری مؤثر، به‌گونه‌ای که داده‌های حاصل از مراقبت و پیامدها برای بهبود کیفیت خدمات، تداوم مراقبت و تصمیم‌گیری مدیریتی با تأکید بر عدالت و اثربخشی مورد استفاده قرار گیرد.", "standards": [{"code": "8.4.1", "text": "برنامه‌های آموزشی منظم اصلاح سبک زندگی با محور تغذیه سالم، مطابق دستورالعمل‌های ملی و مبتنی بر شواهد، در جمعیت هدف اجرا و مستندسازی می‌شود.", "level_fa": "زيرساختي", "level_en": "Foundational", "explanation": "اجرای برنامه‌های آموزشی تغذیه سالم مطابق دستورالعمل ملی و مبتنی بر شواهد را بررسی کنید."}, {"code": "8.4.2", "text": "برنامه‌های آموزشی منظم برای افزایش فعالیت فیزیکی و کاهش کم‌تحرکی، متناسب با گروه‌های سنی و شرایط فرهنگی–اجتماعی اجرا می‌شود.", "level_fa": "زيرساختي", "level_en": "Foundational", "explanation": "اجرای برنامه‌های افزایش فعالیت فیزیکی متناسب با گروه سنی و شرایط فرهنگی را بررسی کنید."}, {"code": "8.4.3", "text": "برنامه‌های آموزشی و حمایتی منظم برای پیشگیری، کاهش مصرف و ترک دخانیات با استفاده از روش‌های مؤثر و راهنماهای ملی اجرا می‌شود.", "level_fa": "زيرساختي", "level_en": "Foundational", "explanation": "اجرای برنامه‌های پیشگیری و ترک دخانیات با روش‌های مؤثر و راهنمای ملی را بررسی کنید."}, {"code": "8.4.4", "text": "مشارکت فعال داوطلبان سلامت، سفیران سلامت و نهادهای مدنی در پیشگیری و کنترل بیماری‌های غیرواگیر در جمعیت تحت پوشش شبکه مشهود و مستند است.", "level_fa": "عملكردي", "level_en": "Implemented", "explanation": "مشارکت مستند داوطلبان سلامت و نهادهای مدنی در پیشگیری از بیماری‌های غیرواگیر را بررسی کنید."}, {"code": "8.4.5", "text": "برنامه فعال غربالگری فشار خون بالا در جمعیت هدف اجرا می‌شود و شبکه شواهدی از پوشش واقعی غربالگری و پیگیری موارد مشکوک ارائه می‌دهد.", "level_fa": "عملكردي", "level_en": "Implemented", "explanation": "اجرای برنامه فعال غربالگری فشار خون بالا و پیگیری موارد مشکوک را بررسی کنید."}, {"code": "8.4.6", "text": "برنامه فعال غربالگری دیابت در جمعیت هدف اجرا شده و شواهد پوشش، ارجاع و پیگیری موارد غیرطبیعی وجود دارد.", "level_fa": "عملكردي", "level_en": "Implemented", "explanation": "اجرای برنامه فعال غربالگری دیابت و پیگیری موارد غیرطبیعی را بررسی کنید."}, {"code": "8.4.7", "text": "برنامه فعال غربالگری دیس‌لیپیدمی در جمعیت هدف اجرا شده و نتایج آن ثبت، تحلیل و پیگیری می‌شود.", "level_fa": "عملكردي", "level_en": "Implemented", "explanation": "اجرای برنامه فعال غربالگری دیس‌لیپیدمی و ثبت و پیگیری نتایج را بررسی کنید."}, {"code": "8.4.8", "text": "برنامه فعال غربالگری سرطان‌های منتخب ملی (مانند پستان، دهانه رحم، کولورکتال) در جمعیت هدف اجرا و پیگیری موارد مشکوک مستند است.", "level_fa": "عملكردي", "level_en": "Implemented", "explanation": "اجرای برنامه غربالگری سرطان‌های منتخب ملی و پیگیری موارد مشکوک را بررسی کنید."}, {"code": "8.4.9", "text": "شبکه بر اساس تعاریف و اهداف ملی، درصد بیماران با کنترل مطلوب بیماری را پایش کرده و از نتایج برای بهبود کیفیت مراقبت استفاده می‌کند.", "level_fa": "پيامدي", "level_en": "Outcome", "explanation": "پایش درصد بیماران با کنترل مطلوب بیماری و استفاده از نتایج برای بهبود مراقبت را بررسی کنید."}, {"code": "8.4.10", "text": "اثربخشی برنامه‌های آموزش پیشگیری از بیماری‌های غیرواگیر از نظر دانش، نگرش، رفتار یا استفاده از خدمات به‌صورت دوره‌ای ارزیابی می‌شود.", "level_fa": "عملكردي", "level_en": "Implemented", "explanation": "ارزیابی دوره‌ای اثربخشی آموزش‌های پیشگیری از بیماری‌های غیرواگیر را بررسی کنید."}, {"code": "8.4.11", "text": "بر اساس نتایج ارزیابی اثربخشی آموزش‌ها، برنامه بهبود و اقدامات اصلاحی مؤثر طراحی، اجرا و پایش می‌شود.", "level_fa": "پيامدي", "level_en": "Outcome", "explanation": "آیا بر اساس نتایج ارزیابی اثربخشی آموزش، برنامه بهبود و اقدام اصلاحی طراحی و اجرا شده است؟"}, {"code": "8.4.12", "text": "شواهد قابل قبول از افزایش آگاهی، مشارکت یا بهبود رفتارهای مرتبط با سبک زندگی سالم در بیماران یا جمعیت تحت مراقبت وجود دارد.", "level_fa": "پيامدي", "level_en": "Outcome", "explanation": "وجود شواهد از افزایش آگاهی یا بهبود رفتار سبک زندگی سالم در بیماران تحت مراقبت را بررسی کنید."}, {"code": "8.4.13", "text": "بیماران شناسایی‌شده مبتلا به بیماری‌های مزمن غیرواگیر در سامانه اختصاصی یا پرونده الکترونیک سلامت ثبت شده‌اند.", "level_fa": "زيرساختي", "level_en": "Foundational", "explanation": "آیا بیماران مبتلا به بیماری‌های مزمن غیرواگیر در سامانه یا پرونده الکترونیک سلامت ثبت شده‌اند؟"}, {"code": "8.4.14", "text": "بیماران مبتلا به بیماری‌های مزمن مرتبط با بيماريهاي غير واگير در سامانه ثبت شده و دارای برنامه مراقبتی مشخص، مراجعات دوره‌ای تعریف‌شده و سازوکار پیگیری بیماران غایب از مراقبت هستند.", "level_fa": "عملكردي", "level_en": "Implemented", "explanation": "وجود برنامه مراقبتی مشخص، مراجعات دوره‌ای و سازوکار پیگیری برای بیماران ثبت‌شده غیرواگیر را بررسی کنید."}, {"code": "8.4.15", "text": "شبکه سازوکار مشخصی برای شناسایی و پیگیری فعال بیماران غایب از مراقبت و بازگرداندن آنان به چرخه مراقبت دارد.", "level_fa": "عملكردي", "level_en": "Implemented", "explanation": "وجود سازوکار شناسایی و پیگیری فعال بیماران غایب از مراقبت غیرواگیر را بررسی کنید."}, {"code": "8.4.16", "text": "شبکه دارای سازوکار نظام‌مند برای شناسایی، ثبت، ارجاع و پیگیری بیماران غیرواگیر در سطوح مختلف خدمت است.", "level_fa": "عملكردي", "level_en": "Implemented", "explanation": "وجود نظام یکپارچه شناسایی، ثبت و پیگیری بیماران غیرواگیر در سطوح مختلف خدمت را بررسی کنید."}, {"code": "8.4.17", "text": "بیماران با کنترل نامطلوب بیماری یا عوارض شناسایی شده و مداخلات تشدیدشده (آموزش هدفمند، پیگیری فعال، ارجاع) برای آنان اجرا می‌شود.", "level_fa": "پيامدي", "level_en": "Outcome", "explanation": "آیا بیماران با کنترل نامطلوب بیماری شناسایی شده و مداخلات تشدیدشده برای آنان اجرا می‌شود؟"}, {"code": "8.4.18", "text": "داده‌های حاصل از غربالگری، مراقبت و پیامدهای بیماران غیرواگیر تحلیل شده و در تصمیم‌گیری مدیریتی، تخصیص منابع و بهبود برنامه‌ها مورد استفاده قرار می‌گیرد.", "level_fa": "پيامدي", "level_en": "Outcome", "explanation": "آیا داده‌های غربالگری و پیامدهای بیماران غیرواگیر تحلیل و در تصمیم‌گیری مدیریتی استفاده می‌شود؟"}]}, {"code": "8.5", "title_fa": "پیشگیری، کنترل و مراقبت بیماری‌های واگیر", "title_en": "Prevention, Control & Care of Communicable Diseases", "intro": "کسب اطمینان از پیشگیری مؤثر، شناسایی زودهنگام، کنترل به‌موقع و مراقبت ایمن بیماری‌های واگیر از طریق استقرار نظام مراقبت فعال، تحقق پوشش مناسب واکسیناسیون، پاسخ سریع به طغیان‌ها، اجرای درمان و پیگیری استاندارد بیماران و تقویت آمادگی شبکه در مواجهه با بیماری‌های نوپدید و بازپدید، به‌منظور حفاظت از سلامت فرد و جامعه انجام می‌شود.", "standards": [{"code": "8.5.1", "text": "پوشش واکسیناسیون در گروه‌های سنی هدف و جمعیت‌های خاص (از جمله کمپین‌ها و گروه‌های پرخطر) مطابق اهداف و برنامه‌های ملی تحقق یافته و مستند شده است.", "level_fa": "عملكردي", "level_en": "Implemented", "explanation": "پوشش واکسیناسیون در گروه‌های سنی هدف و جمعیت‌های خاص مطابق برنامه ملی را بررسی کنید."}, {"code": "8.5.2", "text": "موارد عدم پوشش یا تأخیر در واکسیناسیون به‌صورت منظم شناسایی، تحلیل، پیگیری و اقدامات اصلاحی مؤثر برای جبران آن‌ها اجرا می‌شود.", "level_fa": "عملكردي", "level_en": "Implemented", "explanation": "آیا موارد عدم پوشش یا تأخیر واکسیناسیون شناسایی، تحلیل و جبران می‌شوند؟"}, {"code": "8.5.3", "text": "نظام مراقبت فعال بیماری‌های واگیر تحت پایش ملی در شبکه برقرار بوده و کلیه واحدهای ارائه‌دهنده خدمت در شناسایی و گزارش‌دهی مشارکت مؤثر دارند.", "level_fa": "عملكردي", "level_en": "Implemented", "explanation": "استقرار نظام مراقبت فعال بیماری‌های واگیر تحت پایش ملی و مشارکت واحدها در گزارش‌دهی را بررسی کنید."}, {"code": "8.5.4", "text": "موارد مشکوک، محتمل و قطعی بیماری‌های تحت پایش در بازه‌های زمانی استاندارد گزارش، ثبت، تحلیل و بازخورد داده می‌شوند.", "level_fa": "عملكردي", "level_en": "Implemented", "explanation": "آیا موارد مشکوک و قطعی بیماری‌های تحت پایش در بازه زمانی استاندارد گزارش و تحلیل می‌شوند؟"}, {"code": "8.5.5", "text": "در صورت بروز طغیان بیماری‌های واگیر، بررسی اپیدمیولوژیک اولیه در زمان استاندارد انجام و اقدامات کنترلی ضروری در سطح شبکه اجرا می‌شود.", "level_fa": "عملكردي", "level_en": "Implemented", "explanation": "در صورت طغیان بیماری واگیر، انجام بررسی اپیدمیولوژیک اولیه در زمان استاندارد را بررسی کنید."}, {"code": "8.5.6", "text": "اقدامات کنترلی انجام‌شده در طغیان‌ها منجر به مهار یا کاهش قابل مشاهده گسترش بیماری شده و نتایج آن مستند است.", "level_fa": "پيامدي", "level_en": "Outcome", "explanation": "آیا اقدامات کنترلی طغیان‌ها منجر به مهار یا کاهش قابل مشاهده گسترش بیماری شده است؟"}, {"code": "8.5.7", "text": "یافته‌ها و آموخته‌های حاصل از طغیان‌ها، مراقبت‌ها و تمرین‌ها تحلیل شده و منجر به بازنگری برنامه‌ها، تقویت آمادگی، بهبود فرآیندها و ارتقای عملکرد شبکه می‌شود.", "level_fa": "پيامدي", "level_en": "Outcome", "explanation": "آیا آموخته‌های حاصل از طغیان‌ها و تمرین‌ها به بازنگری و بهبود برنامه‌های آمادگی منجر شده است؟"}, {"code": "8.5.8", "text": "پروتکل‌های پیشگیری و کنترل عفونت مطابق دستورالعمل‌های ملی و توصیه‌های سازمان جهانی بهداشت در کلیه واحدهای ارائه‌دهنده خدمت اجرا، پایش و به‌روزرسانی می‌شود.", "level_fa": "عملكردي", "level_en": "Implemented", "explanation": "اجرا و پایش پروتکل‌های پیشگیری و کنترل عفونت مطابق دستورالعمل ملی را بررسی کنید."}, {"code": "8.5.9", "text": "شبکه شواهد قابل قبول از کشف زودهنگام موارد، پوشش مناسب نظام مراقبت و دسترسی جمعیت تحت پوشش به خدمات تشخیصی ارائه می‌دهد.", "level_fa": "عملكردي", "level_en": "Implemented", "explanation": "وجود شواهد کشف زودهنگام موارد و دسترسی مناسب به خدمات تشخیصی را بررسی کنید."}, {"code": "8.5.10", "text": "بیماران مبتلا به بیماری‌های واگیر دارای درمان استاندارد، پیگیری تکمیل درمان و ثبت پیامدها (بهبودی، شکست درمان، قطع درمان، فوت) مطابق دستورالعمل هستند.", "level_fa": "عملكردي", "level_en": "Implemented", "explanation": "آیا بیماران واگیر درمان استاندارد، پیگیری تکمیل درمان و ثبت پیامد دریافت می‌کنند؟"}, {"code": "8.5.11", "text": "برای بیماری‌های واگیر اولویت‌دار، شناسایی، آموزش، پیگیری و در صورت لزوم مداخله برای ردیابی تماس‌ها مطابق دستورالعمل‌های ملی انجام می‌شود.", "level_fa": "عملكردي", "level_en": "Implemented", "explanation": "برای بیماری‌های واگیر اولویت‌دار، اجرای ردیابی تماس و پیگیری مطابق دستورالعمل ملی را بررسی کنید."}, {"code": "8.5.12", "text": "شبکه دارای برنامه مدون، تجربه مستند یا تمرین عملی (رزمایش) برای مواجهه با بیماری‌های واگیر نوپدید و بازپدید است.", "level_fa": "پيامدي", "level_en": "Outcome", "explanation": "وجود برنامه یا رزمایش عملی برای مواجهه با بیماری‌های واگیر نوپدید و بازپدید را بررسی کنید."}]}, {"code": "8.6", "title_fa": "سلامت روان، اعتیاد و آسیب‌های اجتماعی", "title_en": "Mental Health, Substance Use & Social Harm Services", "intro": "ارتقای سلامت روان و کاهش بار اختلالات روانی، اعتیاد و آسیب‌های اجتماعی از طریق غربالگری هدفمند، شناسایی زودهنگام، مداخله و ارجاع به‌موقع، تداوم مراقبت، مدیریت موارد پرخطر و تقویت حمایت‌های روانی–اجتماعی و بین‌بخشی، با حفظ ایمنی و کرامت انسانی و بهبود پیامدهای درمان انجام می‌شود.", "standards": [{"code": "8.6.1", "text": "غربالگری سلامت روان با استفاده از ابزارهای معتبر و مصوب وزارت بهداشت در گروه‌های هدف و جمعیت‌های پرخطر اجرا شده و نتایج آن ثبت و مستند می‌شود.", "level_fa": "عملكردي", "level_en": "Implemented", "explanation": "اجرای غربالگری سلامت روان با ابزارهای معتبر مصوب در گروه‌های هدف و پرخطر را بررسی کنید."}, {"code": "8.6.2", "text": "موارد شناسایی‌شده در فرآیند غربالگری سلامت روان، اعتیاد یا آسیب‌های اجتماعی، وارد مسیر مشخص مداخله، ارجاع یا پیگیری شده و تصمیمات بالینی و پیامدها به‌صورت مستند ثبت می‌شود.", "level_fa": "عملكردي", "level_en": "Implemented", "explanation": "آیا موارد شناسایی‌شده در غربالگری روان وارد مسیر مشخص مداخله یا ارجاع شده و مستند می‌شوند؟"}, {"code": "8.6.3", "text": "مشاوره‌های روانی–اجتماعی اولیه، آموزش مهارت‌های زندگی و مدیریت دارویی ساده برای اختلالات شایع روانی، مطابق پروتکل‌های ملی و توسط نیروی آموزش‌دیده در سطح مراکز ارائه می‌شود.", "level_fa": "عملكردي", "level_en": "Implemented", "explanation": "ارائه مشاوره روانی-اجتماعی اولیه توسط نیروی آموزش‌دیده مطابق پروتکل ملی را بررسی کنید."}, {"code": "8.6.4", "text": "شبکه دارای نظام فعال پیگیری بیماران با اختلالات شایع روان، اعتیاد یا آسیب‌های اجتماعی بوده و تداوم مراقبت، حضور در ویزیت‌ها و پیگیری نتایج درمان مستند می‌شود.", "level_fa": "پيامدي", "level_en": "Outcome", "explanation": "وجود نظام فعال پیگیری بیماران با اختلالات روان یا اعتیاد و مستندسازی تداوم مراقبت را بررسی کنید."}, {"code": "8.6.5", "text": "شبکه شواهد قابل قبول از کاهش شدت علائم، بهبود عملکرد فردی–اجتماعی یا افزایش پایبندی به درمان در بیماران تحت مراقبت ارائه می‌دهد.", "level_fa": "پيامدي", "level_en": "Outcome", "explanation": "وجود شواهد کاهش شدت علائم یا بهبود عملکرد در بیماران تحت مراقبت روان را بررسی کنید."}, {"code": "8.6.6", "text": "شبکه دارای سازوکار فعال و مستند برای هماهنگی و تعامل با نهادهای حمایتی، اجتماعی، قضایی و مردمی (از جمله بهزیستی، کمیته امداد، سازمان‌های مردم‌نهاد و خدمات اجتماعی محلی) به‌منظور حمایت از بیماران و خانواده‌ها است.", "level_fa": "عملكردي", "level_en": "Implemented", "explanation": "وجود سازوکار فعال هماهنگی با نهادهای حمایتی و اجتماعی برای حمایت از بیماران را بررسی کنید."}, {"code": "8.6.7", "text": "موارد ارجاع‌شده به نهادهای حمایتی و اجتماعی از نظر دریافت خدمات، کاهش خطر، اثربخشی حمایت‌ها و پیگیری وضعیت، پایش و مستند می‌شوند.", "level_fa": "پيامدي", "level_en": "Outcome", "explanation": "آیا موارد ارجاع‌شده به نهادهای حمایتی از نظر دریافت خدمت و اثربخشی حمایت پایش می‌شوند؟"}, {"code": "8.6.8", "text": "قطع مراقبت در بیماران دارای اختلالات روانی شایع یا اعتیاد شناسایی شده و اقدامات اصلاحی برای بازگرداندن بیمار به چرخه مراقبت و تداوم خدمات اجرا و مستند می‌شود.", "level_fa": "پيامدي", "level_en": "Outcome", "explanation": "آیا قطع مراقبت در بیماران با اختلال روانی یا اعتیاد شناسایی و اقدام بازگرداندن آنان مستند می‌شود؟"}, {"code": "8.6.9", "text": "موارد پرخطر سلامت روان و آسیب‌های اجتماعی (از جمله افکار یا اقدام به خودکشی، خشونت شدید، کودک‌آزاری، همسرآزاری، مصرف پرخطر مواد) به‌موقع شناسایی شده و اقدامات فوری، ارجاع سریع، ایمن‌سازی و پیگیری فعال برای آن‌ها انجام و مستند می‌شود.", "level_fa": "پيامدي", "level_en": "Outcome", "explanation": "شناسایی به‌موقع موارد پرخطر (خودکشی، خشونت، کودک‌آزاری) و اقدام فوری و پیگیری آن را بررسی کنید."}]}, {"code": "8.7", "title_fa": "ارائه خدمات سلامت دهان", "title_en": "Oral Health Services", "intro": "ارتقای پایدار سلامت دهان و دندان جامعه از طریق تمرکز بر پیشگیری، آموزش، غربالگری و ارائه خدمات ضروری دندانپزشکی در سطح مراقبت‌های بهداشتی اولیه، اولویت‌دهی به گروه‌های پرخطر، ادغام در برنامه‌های ملی و استفاده مؤثر از داده‌های ثبت‌شده، به‌منظور بهبود پیامدهای سلامت انجام می‌شود.", "standards": [{"code": "8.7.1", "text": "برنامه‌های منظم پیشگیری شامل فلورایدتراپی، آموزش بهداشت دهان و دندان و ارتقای خودمراقبتی برای گروه‌های هدف (مانند کودکان مدارس، مادران باردار) مطابق دستورالعمل‌های مصوب اجرا و مستند می‌شود.", "level_fa": "عملكردي", "level_en": "Implemented", "explanation": "اجرای برنامه‌های پیشگیری (فلورایدتراپی، آموزش بهداشت دهان) برای گروه‌های هدف را بررسی کنید."}, {"code": "8.7.2", "text": "خدمات دندانپزشکی پیشگیرانه مستمر و درمانی ضروری مطابق بسته خدمت، به‌صورت فعال، عادلانه و متناسب با نیاز جمعیت تحت پوشش در دسترس بوده و ارائه آن مستند می‌شود.", "level_fa": "عملكردي", "level_en": "Implemented", "explanation": "در دسترس بودن خدمات دندانپزشکی پیشگیرانه و درمانی ضروری متناسب با نیاز جمعیت را بررسی کنید."}, {"code": "8.7.3", "text": "غربالگری سلامت دهان و دندان در گروه‌های حساس و اولویت‌دار انجام شده و موارد نیازمند خدمات تخصصی، طبق مسیر ارجاع تعریف‌شده، به سطوح بالاتر ارجاع، پیگیری و مستند می‌شوند.", "level_fa": "عملكردي", "level_en": "Implemented", "explanation": "اجرای غربالگری سلامت دهان در گروه‌های حساس و ارجاع موارد نیازمند خدمت تخصصی را بررسی کنید."}, {"code": "8.7.4", "text": "برنامه سلامت دهان و دندان به‌صورت ساختارمند و مؤثر در برنامه «مدارس مروج سلامت» ادغام شده و اجرای آن با مشارکت نظام آموزش‌وپرورش پایش می‌شود.", "level_fa": "عملكردي", "level_en": "Implemented", "explanation": "ادغام برنامه سلامت دهان در برنامه «مدارس مروج سلامت» با مشارکت آموزش‌وپرورش را بررسی کنید."}, {"code": "8.7.5", "text": "شواهد مستند از اجرای منظم برنامه سلامت دهان و دندان دانش‌آموزان، میزان پوشش، شناسایی مشکلات و پیگیری موارد نیازمند مداخله یا ارجاع وجود دارد.", "level_fa": "عملكردي", "level_en": "Implemented", "explanation": "وجود شواهد مستند از پوشش و اجرای منظم برنامه سلامت دهان دانش‌آموزان را بررسی کنید."}, {"code": "8.7.6", "text": "شبکه گروه‌های پرخطر سلامت دهان (از جمله کودکان کم‌برخوردار، ساکنان مناطق محروم، کودکان با نیازهای ویژه) را شناسایی کرده و مداخلات پیشگیرانه و مراقبتی متناسب و هدفمندتری برای آنان اجرا و مستند می‌کند.", "level_fa": "عملكردي", "level_en": "Implemented", "explanation": "شناسایی گروه‌های پرخطر سلامت دهان و اجرای مداخلات پیشگیرانه هدفمند برای آنان را بررسی کنید."}, {"code": "8.7.7", "text": "شبکه شواهد قابل قبول از پایش شاخص‌های پیامدی سلامت دهان و دندان (مانند کاهش پوسیدگی دندانی در کودکان هدف، افزایش دریافت خدمات پیشگیرانه یا بهبود شاخص‌های بهداشت دهان) ارائه می‌دهد.", "level_fa": "پيامدي", "level_en": "Outcome", "explanation": "وجود شواهد پایش شاخص‌های پیامدی سلامت دهان (کاهش پوسیدگی، افزایش خدمات پیشگیرانه) را بررسی کنید."}, {"code": "8.7.8", "text": "خدمات، غربالگری‌ها، مداخلات و ارجاعات سلامت دهان و دندان در پرونده الکترونیک سلامت ثبت شده و از داده‌های حاصل در برنامه‌ریزی، اولویت‌بندی و تصمیم‌گیری‌های بعدی شبکه استفاده می‌شود.", "level_fa": "پيامدي", "level_en": "Outcome", "explanation": "ثبت خدمات و ارجاعات سلامت دهان در پرونده الکترونیک و استفاده از داده در برنامه‌ریزی را بررسی کنید."}]}, {"code": "8.8", "title_fa": "مدیریت پشتیبانی بالینی یکپارچه", "title_en": "Integrated Clinical Support Management", "intro": "ضمین دسترسی ایمن، به‌موقع و مستمر به داروهای ضروری، خدمات تشخیصی قابل اتکا و تجهیزات حیاتی از طریق برنامه‌ریزی، پایش کیفیت، مدیریت ریسک، تعریف برنامه‌های پشتیبان و استفاده فعال از اطلاعات سلامت، به‌منظور کاهش اختلال در ارائه خدمت و ارتقای ایمنی بیمار و تصمیم‌گیری بالینی انجام می‌شود.", "standards": [{"code": "8.8.1", "text": "نظام برنامه‌ریزی، برآورد نیاز، درخواست، تأمین، توزیع و پایش موجودی داروهای ضروری برنامه‌های بهداشتی (از جمله واکسن‌ها) در سطح شبکه برقرار بوده و به‌گونه‌ای عمل می‌کند که از کمبود اقلام حیاتی و اختلال معنادار در ارائه خدمت پیشگیری شود.", "level_fa": "پيامدي", "level_en": "Outcome", "explanation": "استقرار نظام برنامه‌ریزی و پایش موجودی داروهای ضروری برای جلوگیری از کمبود اقلام حیاتی را بررسی کنید."}, {"code": "8.8.2", "text": "شرایط نگهداری داروها (دما، رطوبت، نور، تاریخ انقضا و چرخش موجودی) در تمامی سطوح (انبار شبکه، مراکز خدمات جامع سلامت، پایگاه‌ها و خانه‌های بهداشت) به‌طور منظم پایش، ثبت و در صورت انحراف، اقدامات اصلاحی انجام می‌شود.", "level_fa": "پيامدي", "level_en": "Outcome", "explanation": "پایش منظم شرایط نگهداری دارو (دما، رطوبت، تاریخ انقضا) در همه سطوح شبکه را بررسی کنید."}, {"code": "8.8.3", "text": "نتایج خدمات تشخیصی مورد نیاز (اعم از آزمایشگاه‌های داخلی یا ارجاعی/طرف قرارداد) در زمان تعیین‌شده، با کیفیت و قابلیت اتکای مناسب، در دسترس ارائه‌دهندگان خدمت قرار می‌گیرد.", "level_fa": "پيامدي", "level_en": "Outcome", "explanation": "دسترسی به‌موقع و باکیفیت به نتایج خدمات تشخیصی (آزمایشگاهی) را بررسی کنید."}, {"code": "8.8.4", "text": "شبکه دارای شواهد مستند از پایش کیفیت خدمات تشخیصی، تأخیرها و خطاهای منتخب آزمایشگاهی بوده و نتایج پایش، پیگیری و اقدامات اصلاحی مرتبط انجام و ثبت می‌شود.", "level_fa": "پيامدي", "level_en": "Outcome", "explanation": "وجود شواهد پایش کیفیت خدمات تشخیصی و پیگیری تأخیرها یا خطاهای آزمایشگاهی را بررسی کنید."}, {"code": "8.8.5", "text": "برنامه نگهداری، کالیبراسیون و سرویس پیشگیرانه تجهیزات پزشکی بر اساس ضوابط و دستورالعمل‌های مصوب تدوین، اجرا و مستند می‌شود.", "level_fa": "پيامدي", "level_en": "Outcome", "explanation": "وجود برنامه نگهداری، کالیبراسیون و سرویس پیشگیرانه تجهیزات پزشکی مطابق ضوابط مصوب را بررسی کنید."}, {"code": "8.8.6", "text": "تجهیزات ضروری واحدهای ارائه خدمت در سطح شبکه دارای فهرست تجهیزات پشتیبان بوده و در صورت خرابی یا عدم دسترسی، تجهیزات جایگزین آماده‌به‌کار به‌موقع مورد استفاده قرار می‌گیرند.", "level_fa": "پيامدي", "level_en": "Outcome", "explanation": "وجود فهرست تجهیزات پشتیبان و آماده‌به‌کار بودن جایگزین در صورت خرابی تجهیزات ضروری را بررسی کنید."}, {"code": "8.8.7", "text": "شبکه فهرست داروها، خدمات تشخیصی و تجهیزات حیاتی خود را مشخص کرده و برای شرایط اختلال، کمبود یا بحران، برنامه‌های پشتیبان عملیاتی (برنامه جایگزین) تعریف و مستند کرده است.", "level_fa": "پيامدي", "level_en": "Outcome", "explanation": "وجود فهرست اقلام حیاتی و برنامه جایگزین مستند برای شرایط اختلال، کمبود یا بحران را بررسی کنید."}, {"code": "8.8.8", "text": "موارد کمبود دارو، تأخیر یا خطای تشخیصی و خرابی تجهیزات که منجر یا بالقوه منجر به اختلال در ارائه خدمت می‌شوند، ثبت، تحلیل ریشه‌ای شده و اقدامات پیشگیرانه برای جلوگیری از تکرار آن‌ها اجرا می‌شود.", "level_fa": "پيامدي", "level_en": "Outcome", "explanation": "آیا موارد کمبود دارو، خطای تشخیصی یا خرابی تجهیزات تحلیل ریشه‌ای شده و اقدام پیشگیرانه اجرا شده است؟"}, {"code": "8.8.9", "text": "اطلاعات مربوط به داروها، نتایج خدمات تشخیصی، وضعیت تجهیزات و اختلالات مرتبط در سامانه‌های اطلاعات سلامت ثبت شده و به‌صورت فعال در تصمیم‌گیری‌های مدیریتی، برنامه‌ریزی و مراقبت بالینی مورد استفاده قرار می‌گیرد.", "level_fa": "پيامدي", "level_en": "Outcome", "explanation": "ثبت اطلاعات دارو، تشخیص و تجهیزات در سامانه سلامت و استفاده از آن در تصمیم‌گیری مدیریتی را بررسی کنید."}, {"code": "8.8.10", "text": "ریسک‌های بالینی مرتبط با دارو، تشخیص و تجهیزات شناسایی، تحلیل و در نظام مدیریت ریسک شبکه ادغام می‌شود.", "level_fa": "پيامدي", "level_en": "Outcome", "explanation": "شناسایی و ادغام ریسک‌های بالینی مرتبط با دارو، تشخیص و تجهیزات در نظام مدیریت ریسک شبکه را بررسی کنید."}]}]}, {"num": "9", "title_fa": "مديريت خطر و تاب‌آوری در بحران", "title_en": "Risk Management & Crisis Resilience", "components": [{"code": "9.1", "title_fa": "آمادگی و کاهش خطر بحران‌ها در شبکه خدمات سلامت", "title_en": "Emergency Preparedness & Disaster Risk Reduction in the Health Service Network", "intro": "کسب اطمینان از استقرار یک فرآیند نظام‌مند و مبتنی بر شواهد برای شناسایی، ارزیابی، اولویت‌بندی و کاهش خطرات و مخاطرات داخلی و خارجی از طریق ارزیابی ریسک، برنامه‌ریزی آمادگی، آموزش و مانور، به‌منظور ارتقای آمادگی شبکه، افزایش ایمنی مراکز، کارکنان و خدمت‌گیرندگان و کاهش پیامدهای بالقوه بحران‌ها و بلایا انجام می‌شود.", "standards": [{"code": "9.1.1", "text": "ارزیابی جامع و سالیانه عوامل خطرآفرین داخلی و خارجی در سطح شبکه، با استفاده از روش‌های معتبر ارزیابی ریسک، انجام و مخاطرات بر اساس احتمال وقوع و شدت پیامد اولویت‌بندی می‌شود.", "level_fa": "زيرساختي", "level_en": "Foundational", "explanation": "انجام ارزیابی جامع سالیانه مخاطرات داخلی و خارجی و اولویت‌بندی آن‌ها بر اساس احتمال و شدت را بررسی کنید."}, {"code": "9.1.2", "text": "برنامه‌های آمادگی و پاسخ برای حداقل پنج خطر اولویت‌دار داخلی و خارجی تدوین، ابلاغ و در دسترس کارکنان ذی‌ربط قرار دارد.", "level_fa": "زيرساختي", "level_en": "Foundational", "explanation": "وجود برنامه آمادگی و پاسخ مدون برای حداقل پنج خطر اولویت‌دار و در دسترس کارکنان را بررسی کنید."}, {"code": "9.1.3", "text": "آموزش‌ها و تمرین‌های شبیه‌سازی حوادث و بلایا بر اساس سناریوی مدون، برنامه‌ریزی‌شده و متناسب با خطرات اولویت‌دار اجرا می‌شود.", "level_fa": "عملكردي", "level_en": "Implemented", "explanation": "اجرای آموزش و تمرین شبیه‌سازی حوادث بر اساس سناریوی مدون و متناسب با خطرات اولویت‌دار را بررسی کنید."}, {"code": "9.1.4", "text": "نتایج، نقاط ضعف و پیشنهادهای اصلاحی حاصل از مانورها و تمرین‌های شبیه‌سازی، مستندسازی شده و منجر به اصلاح برنامه‌ها، دستورالعمل‌ها یا فرآیندهای پاسخ به بحران می‌شود.", "level_fa": "عملكردي", "level_en": "Implemented", "explanation": "آیا نتایج و نقاط ضعف مانورها مستند شده و به اصلاح برنامه‌های پاسخ به بحران منجر شده است؟"}, {"code": "9.1.5", "text": "ارزیابی سالیانه ایمنی مراکز و واحدهای تحت پوشش شبکه، در سه حیطه سازه‌ای، غیرسازه‌ای و ایمنی عملکردی انجام و مستند می‌شود.", "level_fa": "زيرساختي", "level_en": "Foundational", "explanation": "انجام ارزیابی سالیانه ایمنی سازه‌ای، غیرسازه‌ای و عملکردی مراکز تحت پوشش را بررسی کنید."}, {"code": "9.1.6", "text": "بر اساس نتایج ارزیابی بر اساس نتایج ارزیابی خطر و اولویت‌های شناسایی‌شده، اقدامات پیشگیرانه مشخص، برنامه‌ریزی، اجرا و پایش می‌شود.", "level_fa": "عملكردي", "level_en": "Implemented", "explanation": "آیا بر اساس نتایج ارزیابی خطر، اقدامات پیشگیرانه مشخص برنامه‌ریزی و اجرا شده است؟"}]}, {"code": "9.2", "title_fa": "پاسخ، تداوم خدمات و تاب‌آوری در بحران‌ها", "title_en": "Emergency Response, Continuity of Essential Services & Health System Resilience", "intro": "کسب اطمینان از توانمندی شبکه خدمات سلامت در پاسخ مؤثر، هماهنگ و به‌موقع به بحران‌ها، تداوم ارائه خدمات ضروری، تحلیل و یادگیری از بحران‌های واقعی، به‌کارگیری نتایج در اصلاح برنامه‌ها و تقویت تاب‌آوری سیستم سلامت، به‌گونه‌ای که اختلال خدمات به حداقل رسیده و بازیابی عملکرد به‌صورت مستند و پایدار محقق شود انجام می‌شود.", "standards": [{"code": "9.2.1", "text": "حوادث و بحران‌های رخ‌داده در سطح شبکه، گزارش، بررسی و تحلیل شده و اقدامات اصلاحی و برنامه‌های بهبود مؤثر طراحی، اجرا و پایش می‌شود.", "level_fa": "پيامدي", "level_en": "Outcome", "explanation": "آیا حوادث و بحران‌های رخ‌داده گزارش، تحلیل شده و اقدام اصلاحی مؤثر طراحی شده است؟"}, {"code": "9.2.2", "text": "برنامه تداوم ارائه خدمات ضروری سلامت در شرایط بحران تدوین شده و شبکه بر اساس آن عمل می‌کند.", "level_fa": "پيامدي", "level_en": "Outcome", "explanation": "وجود برنامه تداوم ارائه خدمات ضروری سلامت در شرایط بحران را بررسی کنید."}, {"code": "9.2.3", "text": "تجربه‌های واقعی بحران در سطح شبکه تحلیل شده و نتایج آن در اصلاح برنامه‌ها، افزایش آمادگی و ارتقای تاب‌آوری آینده مورد استفاده قرار می‌گیرد.", "level_fa": "پيامدي", "level_en": "Outcome", "explanation": "آیا تجربه‌های واقعی بحران تحلیل و در اصلاح برنامه‌ها و افزایش آمادگی استفاده شده است؟"}, {"code": "9.2.4", "text": "سازوکار هماهنگی شبکه با نهادها و سازمان‌های کلیدی منطقه‌ای (از جمله مدیریت بحران، اورژانس، هلال‌احمر، فرمانداری و …) تعریف شده و حداقل یک‌بار از طریق تمرین مشترک یا تجربه واقعی آزمون شده است.", "level_fa": "عملكردي", "level_en": "Implemented", "explanation": "وجود و آزمون سازوکار هماهنگی با نهادهای کلیدی منطقه‌ای (مدیریت بحران، اورژانس، هلال‌احمر) را بررسی کنید."}, {"code": "9.2.5", "text": "برای ریسک‌های اولویت‌دار، اقدامات کنترلی یا اصلاحی مشخص طراحی و اجرا شده است.", "level_fa": "عملكردي", "level_en": "Implemented", "explanation": "برای ریسک‌های اولویت‌دار، وجود اقدامات کنترلی یا اصلاحی مشخص طراحی و اجراشده را بررسی کنید."}]}]}]</script>
 <script>
@@ -719,7 +495,7 @@ DOMAINS.forEach(d => d.components.forEach(c => c.standards.forEach(s => {
   assessment[s.code] = { status: null };
 })));
 
-const state = { domain: 'all', status: 'all', search: '', expanded: new Set() };
+const state = { domain: 'all', status: 'all', expanded: new Set() };
 const meta = { facility: '', assessor: '', date: '' };
 
 // ===== تقویم جلالی (شمسی) — تبدیل تاریخ و انتخاب‌گر تعاملی =====
@@ -966,60 +742,12 @@ function computeStats() {
   return { perDomain, overall };
 }
 
-function normalizeSearchText(value) {
-  return String(value || '')
-    .toLocaleLowerCase('fa-IR')
-    .replace(/[يى]/g, 'ی')
-    .replace(/ك/g, 'ک')
-    .replace(/[\u200c\u200f\u200e]/g, ' ')
-    .replace(/\s+/g, ' ')
-    .trim();
-}
-
-function renderDomainNavigator() {
-  const nav = document.getElementById('domainNavigator');
-  nav.innerHTML = DOMAINS.map(domain => {
-    const standards = domain.components.flatMap(component => component.standards);
-    const assessed = standards.filter(standard => assessment[standard.code].status !== null).length;
-    const complete = assessed === standards.length;
-    const started = assessed > 0 && !complete;
-    return `
-      <button type="button" class="domain-chip${started ? ' is-started' : ''}${complete ? ' is-complete' : ''}" data-domain-jump="${domain.num}">
-        <span class="domain-chip-num">محور ${toPersianDigits(domain.num)}</span>
-        <span class="domain-chip-meta">${toPersianDigits(assessed)} از ${toPersianDigits(standards.length)}</span>
-      </button>`;
-  }).join('');
-
-  const completedDomains = DOMAINS.filter(domain =>
-    domain.components.every(component =>
-      component.standards.every(standard => assessment[standard.code].status !== null)
-    )
-  ).length;
-  document.getElementById('domainNavSummary').textContent =
-    `${toPersianDigits(completedDomains)} از ${toPersianDigits(DOMAINS.length)} محور تکمیل شده`;
-
-  nav.querySelectorAll('.domain-chip').forEach(chip => {
-    chip.addEventListener('click', () => {
-      const domainNum = chip.dataset.domainJump;
-      state.domain = 'all';
-      state.status = 'all';
-      state.search = '';
-      document.getElementById('domainFilter').value = 'all';
-      document.getElementById('statusFilter').value = 'all';
-      document.getElementById('standardSearch').value = '';
-      state.expanded.add(domainNum);
-      render();
-      requestAnimationFrame(() => {
-        document.querySelector(`.domain-card[data-domain="${domainNum}"]`)?.scrollIntoView({ behavior:'smooth', block:'start' });
-      });
-    });
-  });
-}
-
 function renderDashboard() {
   const { perDomain, overall } = computeStats();
   const pct = overall.total ? Math.round((overall.met / overall.total) * 100) : 0;
   document.getElementById('overallPct').textContent = toPersianDigits(pct) + '٪';
+  const ringEl = document.getElementById('statRing');
+  if (ringEl) ringEl.style.setProperty('--pct', pct);
   document.getElementById('overallFraction').textContent =
     `${toPersianDigits(overall.met)} از ${toPersianDigits(overall.total)} سنجه برقرار است`;
   document.getElementById('statSub').innerHTML = `
@@ -1031,11 +759,6 @@ function renderDashboard() {
   const assessedCount = overall.met + overall.not_met;
   const assessedPct = overall.total ? Math.round((assessedCount / overall.total) * 100) : 0;
   document.getElementById('topProgressFill').style.width = assessedPct + '%';
-  const topProgress = document.getElementById('topProgress');
-  topProgress.setAttribute('aria-valuemin', '0');
-  topProgress.setAttribute('aria-valuemax', String(overall.total));
-  topProgress.setAttribute('aria-valuenow', String(assessedCount));
-  topProgress.setAttribute('aria-valuetext', `${toPersianDigits(assessedCount)} از ${toPersianDigits(overall.total)} سنجه ارزیابی شده`);
   const gradeEl = document.getElementById('gradeBadge');
   const dashboardEl = document.getElementById('dashboardBox');
   dashboardEl.classList.remove('tone-good', 'tone-warn', 'tone-critical');
@@ -1053,7 +776,6 @@ function renderDashboard() {
     gradeEl.style.borderColor = 'var(--border)';
   }
 
-  renderDomainNavigator();
 }
 
 function matchesFilters(domain, component, standard) {
@@ -1061,13 +783,6 @@ function matchesFilters(domain, component, standard) {
   const raw = assessment[standard.code].status;
   const st = (raw === null || raw === undefined) ? 'none' : String(raw);
   if (state.status !== 'all' && st !== state.status) return false;
-  if (state.search) {
-    const haystack = normalizeSearchText([
-      domain.title_fa, domain.title_en, component.code, component.title_fa,
-      component.title_en, standard.code, standard.text, standard.explanation
-    ].join(' '));
-    if (!haystack.includes(state.search)) return false;
-  }
   return true;
 }
 
@@ -1081,7 +796,7 @@ function statusButtons(code) {
   const current = assessment[code].status;
   const defs = [ [1,ICON_CHECK,'1','برقرار است'], [0,ICON_X,'0','برقرار نیست'] ];
   return `<div class="status-controls">` + defs.map(([val,mark,num,label]) =>
-    `<button type="button" class="status-btn${current===val?' active':''}" data-status="${val}" data-code="${code}" aria-pressed="${current===val?'true':'false'}">
+    `<button type="button" class="status-btn${current===val?' active':''}" data-status="${val}" data-code="${code}">
       <span class="mark">${mark}</span><span>${toPersianDigits(num)} · ${label}</span>
     </button>`
   ).join('') + `</div>`;
@@ -1174,9 +889,8 @@ function render() {
 
     const card = document.createElement('div');
     card.className = 'domain-card' + (isOpen ? ' open' : '') + toneClass;
-    card.dataset.domain = domain.num;
     card.innerHTML = `
-      <div class="domain-header" id="domainHeader-${domain.num}" data-domain="${domain.num}" role="button" tabindex="0" aria-expanded="${isOpen ? 'true' : 'false'}" aria-controls="domainBody-${domain.num}">
+      <div class="domain-header" data-domain="${domain.num}" role="button" tabindex="0" aria-expanded="${isOpen ? 'true' : 'false'}">
         <div class="domain-head-left">
           <div class="domain-num">${toPersianDigits(domain.num)}</div>
           <div class="domain-titles">
@@ -1189,7 +903,7 @@ function render() {
         </div>
         <span class="chev">${ICON_CHEVRON}</span>
       </div>
-      <div class="domain-body-wrap" id="domainBody-${domain.num}" role="region" aria-labelledby="domainHeader-${domain.num}"><div class="domain-body">${componentsHtml.join('')}${buildDomainRecommendation(domain, domainMet, domainNotMet, domainTotal, notMetStandards)}</div></div>
+      <div class="domain-body-wrap"><div class="domain-body">${componentsHtml.join('')}${buildDomainRecommendation(domain, domainMet, domainNotMet, domainTotal, notMetStandards)}</div></div>
     `;
     content.appendChild(card);
   });
@@ -1203,20 +917,15 @@ function render() {
 
   // wire up interactions
   content.querySelectorAll('.domain-header').forEach(h => {
-    const toggleDomain = () => {
+    const toggle = () => {
       const num = h.dataset.domain;
       const card = h.closest('.domain-card');
-      const shouldOpen = !state.expanded.has(num);
-      if (shouldOpen) state.expanded.add(num);
-      else state.expanded.delete(num);
-      card.classList.toggle('open', shouldOpen);
-      h.setAttribute('aria-expanded', String(shouldOpen));
+      if (state.expanded.has(num)) { state.expanded.delete(num); card.classList.remove('open'); h.setAttribute('aria-expanded', 'false'); }
+      else { state.expanded.add(num); card.classList.add('open'); h.setAttribute('aria-expanded', 'true'); }
     };
-    h.addEventListener('click', toggleDomain);
-    h.addEventListener('keydown', e => {
-      if (e.key !== 'Enter' && e.key !== ' ') return;
-      e.preventDefault();
-      toggleDomain();
+    h.addEventListener('click', toggle);
+    h.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); }
     });
   });
   content.querySelectorAll('.status-btn').forEach(btn => {
@@ -1227,9 +936,6 @@ function render() {
       assessment[code].status = (assessment[code].status === status) ? null : status;
       renderDashboard();
       render();
-      requestAnimationFrame(() => {
-        content.querySelector(`.status-btn[data-code="${code}"][data-status="${status}"]`)?.focus();
-      });
     });
   });
 }
@@ -1342,7 +1048,6 @@ document.getElementById('themeToggle').addEventListener('click', () => {
   const isDark = html.getAttribute('data-theme') === 'dark';
   html.setAttribute('data-theme', isDark ? 'light' : 'dark');
   document.getElementById('themeToggle').textContent = isDark ? 'حالت تیره' : 'حالت روشن';
-  document.getElementById('themeToggle').setAttribute('aria-pressed', String(!isDark));
   renderDashboard();
 });
 
@@ -1355,8 +1060,7 @@ document.getElementById('collapseAll').addEventListener('click', () => {
   render();
 });
 document.getElementById('resetAll').addEventListener('click', () => {
-  const hasAnswers = Object.values(assessment).some(item => item.status !== null);
-  if (hasAnswers && !confirm('همه وضعیت‌های ثبت‌شده پاک شوند؟ این کار قابل بازگشت نیست.')) return;
+  if (!confirm('همه وضعیت‌های ثبت‌شده پاک شود؟')) return;
   Object.keys(assessment).forEach(k => { assessment[k] = { status:null }; });
   renderDashboard();
   render();
@@ -1364,43 +1068,6 @@ document.getElementById('resetAll').addEventListener('click', () => {
 
 document.getElementById('domainFilter').addEventListener('change', (e) => { state.domain = e.target.value; render(); });
 document.getElementById('statusFilter').addEventListener('change', (e) => { state.status = e.target.value; render(); });
-document.getElementById('standardSearch').addEventListener('input', e => {
-  state.search = normalizeSearchText(e.target.value);
-  render();
-});
-
-document.getElementById('nextUnanswered').addEventListener('click', () => {
-  let target = null;
-  for (const domain of DOMAINS) {
-    for (const component of domain.components) {
-      const standard = component.standards.find(item => assessment[item.code].status === null);
-      if (standard) {
-        target = { domainNum:domain.num, code:standard.code };
-        break;
-      }
-    }
-    if (target) break;
-  }
-  if (!target) {
-    alert('همهٔ سنجه‌ها ارزیابی شده‌اند.');
-    return;
-  }
-  state.domain = 'all';
-  state.status = 'all';
-  state.search = '';
-  state.expanded.add(target.domainNum);
-  document.getElementById('domainFilter').value = 'all';
-  document.getElementById('statusFilter').value = 'all';
-  document.getElementById('standardSearch').value = '';
-  render();
-  requestAnimationFrame(() => {
-    const row = document.querySelector(`.standard-row[data-code="${target.code}"]`);
-    if (!row) return;
-    row.scrollIntoView({ behavior:'smooth', block:'center' });
-    row.classList.remove('is-unanswered');
-    requestAnimationFrame(() => row.classList.add('is-unanswered'));
-  });
-});
 
 populateDomainFilter();
 render();
